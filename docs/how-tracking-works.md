@@ -1,6 +1,6 @@
 # How tracking works
 
-Juice Journal tracks your farming from the game's log file, the official Path of Exile API and poe.ninja prices. It does not inject into the game, hook it or read its memory. Apart from the log file, it only looks up the game's process and window (to find the log file and place the overlay), checks which window is in front (to hold the inventory read hotkeys only while the game is) and reads a small part of your screen to count your inventory (see [Loot: your inventory](#loot-your-inventory)).
+Juice Journal tracks your farming from the game's log file, the official Path of Exile API and poe.ninja prices. It does not inject into the game, hook it or read its memory. Apart from the log file, it only looks up the game's process and window (to find the log file and place the overlay), checks which window is in front (to hold the inventory read hotkeys only while the game is) and, in Path of Exile 2, reads a small part of your screen to count your inventory (see [Loot: your inventory](#loot-your-inventory)).
 
 ## Maps and sessions: `Client.txt`
 
@@ -16,11 +16,13 @@ From the log it reads:
 
 Chat lines are skipped. Party members also appear in the name lines, so a name only counts when it matches one of your own characters.
 
-When you enter a map and no map is running, the app starts one (Settings → Path of Exile → **Start maps on entry**, on by default). If the overlay is on, it first shows a card for 7 seconds. There you can pick another farm type, type its entry cost in the cost box (the overlay takes the keyboard only while you type there; Enter starts the map, Esc goes back to the game), or press Cancel to skip the map. A cost typed there is saved for that farm type, as on the Dashboard. Once you click on the card it waits for Start or Cancel. If you do nothing, the map starts with the farm type selected on the Dashboard. If you leave the map before then, nothing starts. The main window never opens over the game for this.
+When you enter a map and no map is running, the app starts one (Settings → Path of Exile → **Start maps on entry**, on by default). If the overlay is on, it first shows a card for 7 seconds. There you can pick another farm type, type its entry cost in the cost box, write a short note for the map in the note box (the overlay takes the keyboard only while you type in a box; Enter starts the map, Esc goes back to the game), or press Cancel to skip the map. A cost typed there is saved for that farm type, as on the Dashboard. Once you click on the card it waits for Start or Cancel. If you do nothing, the map starts with the farm type selected on the Dashboard. If you leave the map before then, nothing starts. The main window never opens over the game for this.
 
 ## Your characters: Path of Exile API
 
 After you sign in (see [Path of Exile sign-in](path-of-exile-sign-in.md)), the app reads your character list from the official API with the `account:characters` scope. It does this at sign-in and start-up, when the game starts or switches between PoE1 and PoE2, when a new character first levels up, and once after you press Play if the log has not shown which character you are on. Character-list requests are capped at 4 per 5 minutes (GGG allowed 5 when this was written), and the app waits when GGG reports a rate limit.
+
+In Path of Exile 1 the same scope also gives what a character carries. While automatic inventory reading is on, the app asks for the character you are playing when you enter a map and again after you leave it, for its loot (see [Loot: your inventory](#loot-your-inventory)).
 
 ## Your journal: stored on this PC
 
@@ -34,11 +36,18 @@ Settings, map results (per profile) and the cached character list are kept in `%
 
 ## Loot: your inventory
 
-Experimental. For now it works for Path of Exile 2 only, because the PoE1 inventory layout has not been measured, and only for a game window 1080 to 1440 pixels tall, checked on real screenshots at 1920x1080 and 2560x1440.
+Experimental, in both games. The loot of a map is what your inventory gained between a read before the map and a read after it. Only priced stackable items count, not gear.
+
+### Path of Exile 1: GGG's character API
+
+The app asks GGG what your character carries when you enter a map and again once you have left it, through the `account:characters` scope you signed in with. It reads nothing from the screen. Only stacks in the main inventory count (currency, fragments, cards and the like), by the numbers GGG sends; gear, maps and unique items are left for you to add by hand. If a request fails, the map stays uncounted instead of guessed. This has not been tried against GGG in a real game yet. It is off while automatic reading is off (Settings → Path of Exile), and when the sign-in also holds `account:stashes`, so the same loot is not counted twice.
+
+### Path of Exile 2: your screen
+
+Only for a game window 1080 to 1440 pixels tall, checked on real screenshots at 1920x1080 and 2560x1440.
 
 - Open your inventory before a map and again after it. The app reads it by itself, or you press F9 (or Ctrl+Shift+L). The loot of a map is what your inventory gained between the two reads.
-- Only priced stackable items count, not gear.
-- While automatic reading is on (Settings → Path of Exile), the app reads a small part of the screen when the game is in front and you are outside a map. It does not read the game's memory or send input to it.
+- While automatic reading is on (Settings → Path of Exile, on by default), the app reads a small part of the screen when the game is in front and you are outside a map. It does not read the game's memory or send input to it.
 - If more than one map passes without a read, the whole gain goes to the last map and its result says how many maps it covers.
 - A read is skipped while a tooltip covers your items. Anything the app cannot read for sure counts as no gain, so the total can come out low but should not come out high.
 - When a new item could not be read (gear, or an item the app was not sure of, such as some essences), the map result card says "Some items not read" and the run detail says so too. For an unread cell that looked like an item, the run detail shows the two items it looked most like; one click adds the right one. Essences look much alike across tiers and colours, so the app reads one only when it is far ahead of every look-alike, and otherwise leaves it to you this way. In the run detail, Edit also lets you add an item by hand: pick it from the run league's price list as you type, with a quantity. An item not on that list, or a run from another league than the loaded prices, counts as 0.
@@ -51,7 +60,7 @@ Item values come from [poe.ninja](https://poe.ninja). The app asks for prices by
 
 ## Profit
 
-- **Path of Exile 1:** the intended source is a stash comparison: snapshots of your stash before and after a session. Snapshots need the `account:stashes` API scope, and the built-in sign-in only asks for `account:characters`, so the stash tracker is turned off and the app sends no stash requests. Inventory reading does not cover PoE1 yet, so PoE1 maps have no loot source for now.
+- **Path of Exile 1:** profit is the value of the loot your character's inventory gained over the map, from GGG's character API (see [Loot: your inventory](#loot-your-inventory)), minus the map's entry cost. A stash comparison would also see gear you stash, but it needs the `account:stashes` API scope, which the built-in sign-in does not ask for, so the stash tracker is turned off and the app sends no stash requests.
 - **Path of Exile 2:** GGG offers no stash API for PoE2. Profit is the value of the loot counted from your inventory after the map, priced from poe.ninja's currency exchange (see [Prices](#prices-poeninja)).
 
 The session keeps this profit however it ends: as you leave the map, with the End button, or when you quit the app. Each completed session is added to your map results and, if the overlay is on, shown as a result card in the overlay (not while the app is quitting).
@@ -62,4 +71,4 @@ The session keeps this profit however it ends: as you leave the map, with the En
 - It does not send keys or mouse input to the game.
 - It does not write to game files or the game's settings.
 
-The in-game overlay is a separate, always-on-top window. It takes the keyboard only while you type in the start card's cost box, and gives it back to the game after; otherwise the game stays in the foreground when you click it.
+The in-game overlay is a separate, always-on-top window. It takes the keyboard only while you type in one of its boxes (the start card's cost and note, the result card's note), and gives it back to the game after; otherwise the game stays in the foreground when you click it.

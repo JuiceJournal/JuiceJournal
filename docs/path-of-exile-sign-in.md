@@ -14,13 +14,13 @@ Juice Journal is a *public* OAuth client: it has no client secret, which is how 
 
 ## What it can access
 
-The app asks for one scope: `account:characters`, which lists your characters and their leagues and levels. It cannot read your stash, trade, or change anything on your account.
+The app asks for one scope: `account:characters`, which lists your characters and their leagues and levels and, in Path of Exile 1, what a character carries; the app uses that to count a map's loot (see [How tracking works](how-tracking-works.md#loot-your-inventory)). It cannot read your stash, trade, or change anything on your account.
 
 ## Where the token is kept
 
 The access token is encrypted with Windows' data protection through Electron `safeStorage` and stored in `%APPDATA%\Juice Journal\config.json`. If encryption is unavailable on your system, the token is not saved; after a restart your profile still opens and you reconnect Path of Exile to refresh your characters.
 
-GGG does not issue refresh tokens to this kind of client. When the token expires (about 10 hours), your profile and journal keep working; only the character list asks you to reconnect.
+GGG does not issue refresh tokens to this kind of client. When the token expires (about 10 hours), your profile and journal keep working; only the character list asks you to reconnect, and Path of Exile 1 maps are not counted until you do.
 
 To remove access, sign out in the app and revoke Juice Journal's access in your pathofexile.com account settings.
 
