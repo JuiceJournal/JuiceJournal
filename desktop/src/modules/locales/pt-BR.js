@@ -332,7 +332,7 @@
       'sessions.endedAt': 'Fim',
       'sessions.sessionNotes': 'Notas da sessão',
       'sessions.strategyTag': 'Tag de estratégia',
-      'sessions.strategyPlaceholder': 'ex.: Strongbox / Legion / Ritual',
+      'sessions.strategyPlaceholder': 'ex.: Breach / Ritual',
       'sessions.notes': 'Notas',
       'sessions.notesPlaceholder': 'Drops importantes, erros, setup do atlas, scarabs...',
       'sessions.saveNotes': 'Salvar notas',

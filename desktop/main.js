@@ -77,7 +77,6 @@ const APP_NAME = 'Juice Journal';
 const APP_ID = 'JuiceJournal.Desktop';
 // Same as the apiUrl store default below; any other address is a custom server.
 const DEFAULT_API_URL = 'http://localhost:3001';
-const DEFAULT_STRATEGY_PRESETS = ['Strongbox', 'Legion', 'Ritual', 'Expedition', 'Harvest', 'Boss Rush'];
 const MAP_RESULT_OVERLAY_DURATION_MS = 10_000;
 const INVENTORY_POLL_MS = 1_000;
 // GGG saves a character as it changes area; the read after a map waits this long for that to be done.
@@ -348,7 +347,6 @@ const store = new Store({
     activeProfileId: null,
     activeFarmTypeId: null,
     auditTrail: [],
-    strategyPresets: DEFAULT_STRATEGY_PRESETS,
     poeOAuthTokens: null
   },
 });

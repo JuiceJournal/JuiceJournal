@@ -2142,7 +2142,6 @@ async function init() {
   await loadFarmTypeCosts();
   await loadOverlayHiddenFarmTypes();
   await loadLearnedArtCount();
-  populateStrategyPresets();
 
   // Set language from settings and apply translations
   window._appState.language = state.settings.language || 'en';
@@ -2265,17 +2264,19 @@ function setupHotkeyCaptureFields() {
     });
 }
 
-function populateStrategyPresets() {
+// A run's strategy tag is offered the farm types of the run's own game, the player's own ones included.
+function populateStrategyPresets(poeVersion) {
   if (!elements.strategyPresetsList) {
     return;
   }
 
-  const presets = Array.isArray(state.settings.strategyPresets) && state.settings.strategyPresets.length
-    ? state.settings.strategyPresets
-    : ['Strongbox', 'Legion', 'Ritual', 'Expedition', 'Harvest', 'Boss Rush'];
+  const farmTypeModel = getFarmTypeModel();
+  const labels = typeof farmTypeModel.listFarmTypes === 'function'
+    ? farmTypeModel.listFarmTypes({ poeVersion }).map((farmType) => farmType.label)
+    : [];
 
-  elements.strategyPresetsList.innerHTML = presets
-    .map((preset) => `<option value="${preset}"></option>`)
+  elements.strategyPresetsList.innerHTML = [...new Set(labels.filter(Boolean))]
+    .map((label) => `<option value="${escapeHTML(label)}"></option>`)
     .join('');
 }
 
@@ -8568,6 +8569,9 @@ function renderSessionDrawer({ keepForm = false } = {}) {
   `;
 
   if (!keepForm) {
+    if (typeof populateStrategyPresets === 'function') {
+      populateStrategyPresets(poeVersion);
+    }
     if (elements.sessionDrawerStrategy) {
       elements.sessionDrawerStrategy.value = session.strategyTag || '';
     }

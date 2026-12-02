@@ -332,7 +332,7 @@
       'sessions.endedAt': '종료',
       'sessions.sessionNotes': '세션 메모',
       'sessions.strategyTag': '전략 태그',
-      'sessions.strategyPlaceholder': '예: 금고 / 군단 / 의식',
+      'sessions.strategyPlaceholder': '예: Breach / Ritual',
       'sessions.notes': '메모',
       'sessions.notesPlaceholder': '중요한 드롭, 실수, 아틀라스 설정, 갑충석...',
       'sessions.saveNotes': '메모 저장',
