@@ -33,12 +33,12 @@
       <div class="hero-text">
         <p class="kicker">Path of Exile 1 and 2 · Windows · free and open source</p>
         <h1>Juiced or <span class="bricked">bricked</span>?<br>Now you'll know.</h1>
-        <p class="lede">Juice Journal follows your map runs from the game's log file. In Path of Exile 2 it also counts the currency your inventory gained (experimental) and tells you what each map and each farm type really paid. No ads, no account of its own, and your journal stays on your PC.</p>
+        <p class="lede">Juice Journal follows your map runs from the game's log file. It also counts the currency your inventory gained (experimental) and tells you what each map and each farm type really paid. No ads, no account of its own, and your journal stays on your PC.</p>
         <div class="actions">
           <a class="button" id="download" href="https://github.com/JuiceJournal/JuiceJournal/releases">Download for Windows</a>
           <a class="link" href="https://github.com/JuiceJournal/JuiceJournal/releases">All releases</a>
         </div>
-        <p class="fine" id="download-note">Pre-release. The installer is about 120 MB.</p>
+        <p class="fine" id="download-note">Early version. The installer is about 125 MB.</p>
       </div>
       <div class="flasks" aria-hidden="true">
         <img class="flask flask-left" src="assets/reactions/bricked.svg" alt="" width="96" height="96">
@@ -94,7 +94,7 @@
         </article>
         <article class="card">
           <h3>Loot from your inventory</h3>
-          <p>In Path of Exile 2, open your inventory before and after a map and the app counts the priced stackable items you gained, with poe.ninja prices. Gear is not counted. An item it is not sure of is left for you to add by hand, never guessed.</p>
+          <p>The app counts the priced stackable items you gained over a map, with poe.ninja prices. In Path of Exile 2, open your inventory before and after the map. In Path of Exile 1 the app asks GGG's API what your character carries instead. Gear is not counted. An item it is not sure of is left for you to add by hand, never guessed.</p>
         </article>
         <article class="card">
           <h3>Profit per farm type</h3>
@@ -296,7 +296,7 @@
           <div class="firstmap-timer" aria-hidden="true"><span id="firstmap-timer"></span></div>
         </div>
       </div>
-      <p class="fine">Counting loot from your inventory is experimental and works in Path of Exile 2, with a game window 1080 to 1440 pixels tall. Path of Exile 1: maps and time are tracked on their own. Loot is added by hand, in Sessions.</p>
+      <p class="fine">Counting loot from your inventory is experimental and works in Path of Exile 2 with a game window 1080 to 1440 pixels tall. In Path of Exile 1 the loot comes from GGG's API, which has not been tried in a real game yet. Loot can always be added by hand, in Sessions.</p>
     </section>
 
     <section class="section split">
@@ -314,7 +314,7 @@
         <h3>Where it stands</h3>
         <ul>
           <li>Inventory reading is experimental. It works for Path of Exile 2, with a game window 1080 to 1440 pixels tall.</li>
-          <li>Path of Exile 1 has no loot source yet: maps and sessions are tracked, profit is not.</li>
+          <li>Path of Exile 1 loot comes from GGG's character API and has not been tried in a real game yet. Testers welcome.</li>
           <li>English and Turkish, plus ten machine-translated languages that still need a native proofread.</li>
         </ul>
       </article>
@@ -327,7 +327,7 @@
         <ol>
           <li>Download the installer and run it.</li>
           <li>Windows shows a SmartScreen warning, because the installer has no code signing certificate. Choose <b>More info</b>, then <b>Run anyway</b>.</li>
-          <li>Sign in with your Path of Exile account. The app only reads your character list.</li>
+          <li>Sign in with your Path of Exile account. The app reads your characters and, in Path of Exile 1, what they carry. It cannot read your stash or change anything.</li>
         </ol>
         <p>The app checks for new versions itself, and installs one only if its signature matches the key built into the app.</p>
       </div>

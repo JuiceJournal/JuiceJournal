@@ -10,7 +10,7 @@ Juice Journal follows your map runs from the game's log file, recognises the cha
 
 Inspired by [TLI Tracker](https://github.com/Giboork/TLI-tracker-translated) from the Torchlight Infinite community.
 
-> **Status: pre-release.** Windows only. Download the installer from [Releases](https://github.com/JuiceJournal/JuiceJournal/releases), or build it from source (see below). Windows shows a SmartScreen warning for it, because the installer has no code signing certificate: choose **More info**, then **Run anyway**.
+> **Status: early version.** Windows only. Download the installer from [Releases](https://github.com/JuiceJournal/JuiceJournal/releases), or build it from source (see below). Windows shows a SmartScreen warning for it, because the installer has no code signing certificate: choose **More info**, then **Run anyway**.
 >
 > Site: [juicejournal.github.io/JuiceJournal](https://juicejournal.github.io/JuiceJournal/)
 
@@ -20,15 +20,15 @@ Inspired by [TLI Tracker](https://github.com/Giboork/TLI-tracker-translated) fro
 |---|---|
 | Map and session tracking | Reads the game's `Client.txt` log: map entries and exits, time per map, sessions |
 | Character on Play | Detects when you press Play and which of your characters you are on |
-| In-game overlay | Run status, a "start session?" prompt on map entry, a character picker after Play and a result card when a session ends. Off by default (Settings) |
+| In-game overlay | Run status, a "start session?" prompt on map entry, a character picker after Play and a result card when a session ends. Both cards take a short note for the map, kept with the run in Sessions. Off by default (Settings) |
 | Local journal | Sessions, loot and map results per Path of Exile account, stored on your PC |
-| Path of Exile sign-in | Official OAuth sign-in on your PC; only reads your character list |
+| Path of Exile sign-in | Official OAuth sign-in on your PC; reads your characters (in Path of Exile 1 also what your character carries, for loot) |
 | Farm types and profit tiers | Tag runs by league content or your own farm types with a color and icon; results are labelled by profit tier |
 | Guide | A Guide tab in the app answers what new players ask first, with a search: the first map, loot and profit, farm types and entry cost, the overlay, your data |
 | Languages | English and Turkish, written by the developer. German, French, Spanish, Italian, Portuguese (Brazil), Russian, Japanese, Korean and Chinese (Simplified and Traditional) are machine translations that no native speaker has proofread yet |
-| Loot from your inventory | Experimental. Path of Exile 2 only for now (the PoE1 inventory layout has not been measured), and only for a game window 1080 to 1440 pixels tall, checked on real screenshots at 1920x1080 and 2560x1440. Open your inventory before and after a map: the app reads it by itself, or press F9 (or Ctrl+Shift+L). It counts only priced stackable items, not gear, and prices them with [poe.ninja](https://poe.ninja); in PoE2 only currency exchange items have a price. When automatic reading is on (Settings → Path of Exile), it reads a small part of the screen while the game is in front and you are outside a map. Nothing from the screen is saved or sent |
+| Loot from your inventory | Experimental. It counts only priced stackable items, not gear, and prices them with [poe.ninja](https://poe.ninja). **Path of Exile 2:** read from the screen, for a game window 1080 to 1440 pixels tall, checked on real screenshots at 1920x1080 and 2560x1440. Open your inventory before and after a map: the app reads it by itself, or press F9 (or Ctrl+Shift+L). While automatic reading is on (Settings → Path of Exile, on by default), it reads a small part of the screen while the game is in front and you are outside a map. Only currency exchange items have a price. The screen image is not saved or sent. **Path of Exile 1:** asked from GGG's API when you enter a map and after you leave it, no screen reading. Not yet tried against GGG in a real game |
 
-**Profit is limited for now.** In Path of Exile 2, profit is the value of the loot counted from your inventory after a map. Path of Exile 1 has no loot source yet. Stash comparison, the reliable source for PoE1, needs the `account:stashes` API scope, which the built-in sign-in does not request yet, so the stash tracker is off; GGG offers no stash API for PoE2. Details: [How tracking works](docs/how-tracking-works.md).
+**Profit is limited for now.** Profit is the value of the loot your inventory gained over a map, minus the map's entry cost. In Path of Exile 2 the inventory is read from the screen; in Path of Exile 1 it comes from GGG's character API, which is experimental and has not been tried in a real game yet. The stash tracker is off: it needs the `account:stashes` API scope, which the built-in sign-in does not request, and GGG offers no stash API for PoE2. Details: [How tracking works](docs/how-tracking-works.md).
 
 ## Privacy and data
 
@@ -55,7 +55,7 @@ The app talks to these hosts only:
 
 | Host | Why |
 |---|---|
-| `www.pathofexile.com`, `api.pathofexile.com` | Sign-in and your character list |
+| `www.pathofexile.com`, `api.pathofexile.com` | Sign-in, your character list and, in Path of Exile 1, what your character carries |
 | `poe.ninja` | Item prices (league and category only) |
 | `juicejournal.github.io` (this project's site) | The list of price categories to ask poe.ninja for, so a new league's items are priced without a new version. Nothing is sent but the request itself |
 | `web.poecdn.com` | Item icons |
@@ -66,13 +66,13 @@ There is no telemetry and there are no ads.
 
 ## Fair play
 
-Juice Journal reads the game's log file and uses the official Path of Exile API. To find the game and place the overlay, it also checks the Windows process list and the game window's position. It checks which window is in front, so it can hold the inventory read hotkeys only while the game is. To count your loot it also reads a small part of the screen (the inventory area) while the game is in front and you are outside a map, if automatic reading is on.
+Juice Journal reads the game's log file and uses the official Path of Exile API. To find the game and place the overlay, it also checks the Windows process list and the game window's position. It checks which window is in front, so it can hold the inventory read hotkeys only while the game is. To count your loot in Path of Exile 2 it also reads a small part of the screen (the inventory area) while the game is in front and you are outside a map, if automatic reading is on.
 
 - It does **not** inject into the game, hook it or read its memory.
 - It does **not** send keys or mouse input to the game.
 - It does **not** modify game files or settings.
 
-The overlay is a separate always-on-top window. It takes the keyboard only while you type an entry cost on its start card, and gives it back to the game after; otherwise clicking it leaves the game in the foreground. It shows over **Windowed** and **Windowed Fullscreen**; in our tests it also showed over Path of Exile 2 in **Fullscreen with DirectX 12**. Use Windowed Fullscreen if it does not appear.
+The overlay is a separate always-on-top window. It takes the keyboard only while you type an entry cost or a note on one of its cards, and gives it back to the game after; otherwise clicking it leaves the game in the foreground. It shows over **Windowed** and **Windowed Fullscreen**; in our tests it also showed over Path of Exile 2 in **Fullscreen with DirectX 12**. Use Windowed Fullscreen if it does not appear.
 
 ## Getting started
 
