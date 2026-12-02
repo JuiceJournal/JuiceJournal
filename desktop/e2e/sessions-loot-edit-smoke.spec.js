@@ -191,6 +191,13 @@ test('sessions loot edit smoke: quantity and remove reach the journal and the sa
     await expect(page.locator('#session-drawer-title')).toHaveText('Cemetery Map');
     await expect(page.locator('#session-drawer-loot-count')).toHaveText('7');
 
+    // The strategy tag offers this Path of Exile 2 run's own farm types, nothing from the other game.
+    const strategyOptions = await page.locator('#strategy-presets option').evaluateAll((options) => options.map((option) => option.value));
+    expect(strategyOptions).toContain('Breach');
+    expect(strategyOptions).toContain('Overseer');
+    expect(strategyOptions).not.toContain('Legion');
+    expect(strategyOptions).not.toContain('Strongbox');
+
     // The read that settled this map left new items unread, so the run says so.
     await expect(page.locator('.session-drawer-loot-note')).toContainText('could not be read');
 

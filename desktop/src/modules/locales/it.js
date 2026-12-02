@@ -332,7 +332,7 @@
       'sessions.endedAt': 'Finita',
       'sessions.sessionNotes': 'Note sessione',
       'sessions.strategyTag': 'Tag strategia',
-      'sessions.strategyPlaceholder': 'es. Strongbox / Legion / Ritual',
+      'sessions.strategyPlaceholder': 'es. Breach / Ritual',
       'sessions.notes': 'Note',
       'sessions.notesPlaceholder': "Drop importanti, errori, setup dell'Atlas, scarab...",
       'sessions.saveNotes': 'Salva note',

@@ -332,7 +332,7 @@
       'sessions.endedAt': '結束',
       'sessions.sessionNotes': '場次備註',
       'sessions.strategyTag': '策略標籤',
-      'sessions.strategyPlaceholder': '例如：Strongbox / Legion / Ritual',
+      'sessions.strategyPlaceholder': '例如：Breach / Ritual',
       'sessions.notes': '備註',
       'sessions.notesPlaceholder': '重要掉落、失誤、異界配置、聖甲蟲……',
       'sessions.saveNotes': '儲存備註',

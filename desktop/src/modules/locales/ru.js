@@ -332,7 +332,7 @@
       'sessions.endedAt': 'Конец',
       'sessions.sessionNotes': 'Заметки к сессии',
       'sessions.strategyTag': 'Тег стратегии',
-      'sessions.strategyPlaceholder': 'напр. Strongbox / Legion / Ritual',
+      'sessions.strategyPlaceholder': 'напр. Breach / Ritual',
       'sessions.notes': 'Заметки',
       'sessions.notesPlaceholder': 'Важные дропы, ошибки, сетап атласа, скарабеи...',
       'sessions.saveNotes': 'Сохранить заметки',

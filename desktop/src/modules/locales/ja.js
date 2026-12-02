@@ -332,7 +332,7 @@
       'sessions.endedAt': '終了',
       'sessions.sessionNotes': 'セッションメモ',
       'sessions.strategyTag': '戦略タグ',
-      'sessions.strategyPlaceholder': '例：Strongbox / Legion / Ritual',
+      'sessions.strategyPlaceholder': '例：Breach / Ritual',
       'sessions.notes': 'メモ',
       'sessions.notesPlaceholder': '重要なドロップ、ミス、アトラスの構成、スカラベ...',
       'sessions.saveNotes': 'メモを保存',
