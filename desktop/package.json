@@ -92,6 +92,7 @@
     "@electron/get": "2.0.3",
     "app-builder-lib": {
       "@electron/get": "3.1.0"
-    }
+    },
+    "tar": "8.1.3"
   }
 }
