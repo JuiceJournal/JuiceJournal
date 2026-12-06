@@ -33,7 +33,7 @@
     "punycode": "2.3.1"
   },
   "devDependencies": {
-    "electron": "^45.2.1",
+    "electron": "^45.6.1",
     "electron-builder": "^26.8.2",
     "playwright": "^1.59.1",
     "rcedit": "^5.0.2"
