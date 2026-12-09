@@ -406,6 +406,13 @@ test('adaptive profit visual QA: captures dashboard, sessions, stash result, and
     await expect(page.locator('#character-class')).toHaveText('Deadeye · Ranger');
     await expect(page.locator('#character-league')).toHaveText('Standard');
     await expect(page.locator('#character-level-meta')).toHaveCount(0);
+    // The class's builds open on poe.ninja for the character's league. This account has no '#' number, so poe.ninja
+    // could not name its profile and the profile button stays hidden.
+    await expect(page.locator('#character-links')).toBeVisible();
+    await expect(page.locator('#character-ninja-profile')).toBeHidden();
+    await page.locator('#character-ninja-builds').click();
+    await expect.poll(() => electronApp.evaluate(() => (globalThis.__e2eExternalUrls || []).filter((url) => url.includes('poe.ninja'))))
+      .toEqual([expect.stringMatching(/^https:\/\/poe\.ninja\/poe[12]\/builds\/standard\?class=Deadeye$/)]);
     await page.locator('#character-summary-card').screenshot({
       path: testInfo.outputPath('character-hero.png')
     });
