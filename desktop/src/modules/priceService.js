@@ -304,6 +304,11 @@ class PriceService {
     return response.data;
   }
 
+  // poe.ninja's index of leagues for a game, economy and builds, kept as _getIndexState keeps it.
+  async getIndexState(poeVersion) {
+    return this._getIndexState(poeVersion === 'poe2' ? 'poe2' : 'poe1');
+  }
+
   // poe.ninja's exchange URLs name a league by its slug.
   async _getLeagueSlug(leagueName) {
     const indexState = await this._getIndexState(this.poeVersion);

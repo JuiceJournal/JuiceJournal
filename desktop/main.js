@@ -71,6 +71,7 @@ const {
 } = require('./src/modules/appUpdateModel');
 const { createAppUpdateFlow } = require('./src/modules/appUpdateFlow');
 const bugReportModel = require('./src/modules/bugReportModel');
+const poeNinjaLinks = require('./src/modules/poeNinjaLinks');
 const DEFAULT_POE_LOG_PATH = GameDetector.DEFAULT_POE_LOG_PATH;
 
 const APP_NAME = 'Juice Journal';
@@ -2965,6 +2966,42 @@ function openAuthUrlInBrowser(authUrl) {
 
     return openUrlWithWindowsFallback(authUrl, error);
   });
+}
+
+// Opens a poe.ninja page in the browser: the player's profile, or the builds of their class in their league. Main
+// builds the address, so the renderer can open nothing but a poe.ninja page.
+async function openPoeNinjaPage(request = {}) {
+  const poeVersion = request?.poeVersion === 'poe2' ? 'poe2' : 'poe1';
+  let url = null;
+  if (request?.kind === 'profile') {
+    url = poeNinjaLinks.profileUrl({ poeVersion, accountName: request.accountName });
+  } else if (request?.kind === 'builds') {
+    let leagueSlug = null;
+    try {
+      leagueSlug = poeNinjaLinks.findBuildLeagueSlug(await priceService?.getIndexState(poeVersion), request.league);
+    } catch {
+      // poe.ninja's league list could not be read: its builds page, where the player picks the league.
+    }
+    url = poeNinjaLinks.buildsUrl({ poeVersion, leagueSlug, className: request.className });
+  }
+  if (!url) {
+    return { opened: false };
+  }
+
+  try {
+    await shell.openExternal(url);
+    return { opened: true };
+  } catch (error) {
+    if (process.platform === 'win32') {
+      try {
+        await openUrlWithWindowsFallback(url, error);
+        return { opened: true };
+      } catch {
+        // Nothing more to try.
+      }
+    }
+    return { opened: false };
+  }
 }
 
 // Opens GitHub's new-issue form in the browser. Only main builds the URL, and the report itself is never in it.
@@ -6541,6 +6578,9 @@ function setupIPC() {
   ipcMain.handle('get-bug-report', () => getBugReport());
   ipcMain.handle('copy-bug-report', (event, reportId) => copyBugReportToClipboard(reportId));
   ipcMain.handle('open-bug-report-issue', (event, reportId) => copyAndOpenBugReportIssue(reportId));
+
+  // The character card's poe.ninja links. Main checks every part and opens only a poe.ninja address.
+  ipcMain.handle('open-poe-ninja', (event, request) => openPoeNinjaPage(request));
 
   // Settings > Data. No renderer input: main picks the folder and asks for the confirm itself.
   ipcMain.handle('get-local-data-summary', () => getLocalDataSummary());

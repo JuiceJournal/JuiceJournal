@@ -1282,6 +1282,16 @@ body:has(.modal:not(.hidden)) :is(.nav, #logout-btn) {
   line-height: 1;
 }
 
+/* poe.ninja pages for the character: its profile and its class's builds, opened in the browser. */
+.character-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.character-links[hidden],
+.character-links .btn[hidden] { display: none; }
+
 /* The hero's facts as chips: class (ascendancy · base), league and game. No blur over the art. */
 .character-chips {
   display: flex;

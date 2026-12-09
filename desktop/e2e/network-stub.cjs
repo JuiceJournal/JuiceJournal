@@ -47,7 +47,8 @@ shell.openPath = async (target) => {
 // 7-day change in %. No item has art, so specs never fetch from the game CDN.
 function poeNinjaResponse(url, params = {}) {
   if (url.endsWith('/data/index-state')) {
-    return { economyLeagues: [{ name: 'Standard', displayName: 'Standard', url: 'standard' }], oldEconomyLeagues: [] };
+    const standard = [{ name: 'Standard', displayName: 'Standard', url: 'standard' }];
+    return { economyLeagues: standard, oldEconomyLeagues: [], buildLeagues: standard, oldBuildLeagues: [] };
   }
   const priceOf = (name) => (typeof prices[name] === 'object' ? prices[name] : { chaos: prices[name], type: 'Currency' });
   const names = Object.keys(prices).filter((name) => priceOf(name).type === params.type);

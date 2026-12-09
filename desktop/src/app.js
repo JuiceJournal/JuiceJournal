@@ -215,6 +215,9 @@ const elements = {
   characterPickerField: document.getElementById('character-picker-field'),
   characterPicker: document.getElementById('character-picker'),
   characterConnectBtn: document.getElementById('character-connect-btn'),
+  characterLinks: document.getElementById('character-links'),
+  characterNinjaProfile: document.getElementById('character-ninja-profile'),
+  characterNinjaBuilds: document.getElementById('character-ninja-builds'),
   characterConnectNote: document.getElementById('character-connect-note'),
   activeSession: document.getElementById('active-session'),
   sessionFarmTypeSelect: document.getElementById('session-farm-type-select'),
@@ -1510,6 +1513,31 @@ function setRuntimeSessionState(runtimeSession) {
   renderRuntimeSessionState();
 }
 
+// The character card's poe.ninja links: the account's profile, or the builds of the character's class in its league.
+// Main builds the address from these parts and opens it in the browser.
+async function openCharacterOnPoeNinja(kind) {
+  const account = state.account || null;
+  const summary = account?.summary;
+  if (!summary || summary.status !== 'ready' || typeof window.electronAPI?.openPoeNinja !== 'function') {
+    return;
+  }
+  const visual = getCharacterVisualModel().deriveCharacterVisual(summary);
+  try {
+    const result = await window.electronAPI.openPoeNinja({
+      kind,
+      poeVersion: normalizePoeVersion(summary.poeVersion) || normalizePoeVersion(account.activePoeVersion) || 'poe1',
+      accountName: account.accountName || null,
+      league: summary.league || null,
+      className: visual.classLabel || null
+    });
+    if (!result?.opened) {
+      showToast(window.t('dashboard.ninjaOpenFailed'), '', 'error');
+    }
+  } catch {
+    showToast(window.t('dashboard.ninjaOpenFailed'), '', 'error');
+  }
+}
+
 function renderCharacterSummaryCard() {
   if (!elements.characterSummaryCard) {
     return;
@@ -1601,6 +1629,14 @@ function renderCharacterSummaryCard() {
       return option;
     }));
     elements.characterPicker.value = isReady ? summary.id : '';
+  }
+  if (elements.characterLinks) {
+    // The profile needs the account's four-digit number after its '#', the way poe.ninja names accounts.
+    const hasProfile = /#\d{4}$/.test(String(account?.accountName || ''));
+    elements.characterLinks.hidden = !isReady;
+    if (elements.characterNinjaProfile) {
+      elements.characterNinjaProfile.hidden = !hasProfile;
+    }
   }
   const poeNote = getPoeDeviceNote();
   if (elements.characterConnectBtn) {
@@ -2976,6 +3012,13 @@ function setupEventListeners() {
   }
   if (elements.loginBugReportBackBtn) {
     elements.loginBugReportBackBtn.addEventListener('click', () => showLoginSignIn({ restoreFocus: true }));
+  }
+
+  if (elements.characterNinjaProfile) {
+    elements.characterNinjaProfile.addEventListener('click', () => openCharacterOnPoeNinja('profile'));
+  }
+  if (elements.characterNinjaBuilds) {
+    elements.characterNinjaBuilds.addEventListener('click', () => openCharacterOnPoeNinja('builds'));
   }
 
   if (elements.characterConnectBtn) {
