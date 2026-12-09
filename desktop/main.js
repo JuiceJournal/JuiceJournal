@@ -75,6 +75,10 @@ const DEFAULT_POE_LOG_PATH = GameDetector.DEFAULT_POE_LOG_PATH;
 
 const APP_NAME = 'Juice Journal';
 const APP_ID = 'JuiceJournal.Desktop';
+// A run that is not installed (npm run dev, the e2e tests) has its own id. A process's first toast makes Electron write
+// a Start Menu shortcut to the running exe under the process's id; one to a dev electron.exe under the installed app's
+// id would take over its name and icon in the taskbar and in notifications.
+const DEV_APP_ID = `${APP_ID}.Dev`;
 // Same as the apiUrl store default below; any other address is a custom server.
 const DEFAULT_API_URL = 'http://localhost:3001';
 const MAP_RESULT_OVERLAY_DURATION_MS = 10_000;
@@ -149,7 +153,7 @@ let validatedIpcHandleInstalled = false;
 
 function applyWindowsAppIdentity() {
   if (process.platform === 'win32') {
-    app.setAppUserModelId(APP_ID);
+    app.setAppUserModelId(app.isPackaged ? APP_ID : DEV_APP_ID);
   }
 
   app.setName(APP_NAME);

@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const desktopDir = path.resolve(__dirname, '..');
 const indexHtmlPath = path.join(desktopDir, 'src', 'index.html');
@@ -65,11 +66,31 @@ test('desktop package and main process point to the branded window metadata', ()
   assert.equal(packageJson.build.afterPack, 'scripts/after-pack.js');
 
   assert.match(mainProcess, /const APP_NAME = 'Juice Journal';/);
-  assert.match(mainProcess, /app\.setAppUserModelId\(APP_ID\);/);
+  assert.match(mainProcess, /app\.setAppUserModelId\(app\.isPackaged \? APP_ID : DEV_APP_ID\);/);
   assert.match(mainProcess, /app\.setName\(APP_NAME\);/);
   assert.match(mainProcess, /applyWindowsAppIdentity\(\);/);
   assert.match(mainProcess, /icon:\s*createWindowIcon\(\),/);
   assert.match(mainProcess, /title:\s*APP_NAME/);
+});
+
+test('only the installed app takes the Windows app id; a dev or test run takes its own', () => {
+  const mainProcess = fs.readFileSync(mainProcessPath, 'utf8');
+  const constants = ['APP_NAME', 'APP_ID', 'DEV_APP_ID'].map((name) => mainProcess.match(new RegExp(`const ${name} = [^\\n]*`))[0]);
+  const start = mainProcess.indexOf('function applyWindowsAppIdentity()');
+  const end = start + mainProcess.slice(start).search(/\r?\n\}\r?\n/) + 3;
+
+  const idFor = (isPackaged) => {
+    const calls = [];
+    const context = vm.createContext({
+      process: { platform: 'win32' },
+      app: { isPackaged, setAppUserModelId: (id) => calls.push(id), setName() {} }
+    });
+    vm.runInContext(`${constants.join('\n')}\n${mainProcess.slice(start, end)}\napplyWindowsAppIdentity();`, context);
+    return calls;
+  };
+
+  assert.deepEqual(idFor(true), ['JuiceJournal.Desktop']);
+  assert.deepEqual(idFor(false), ['JuiceJournal.Desktop.Dev']);
 });
 
 test('desktop main process loads the taskbar window icon as a native image', () => {
