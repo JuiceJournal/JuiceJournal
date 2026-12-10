@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { profileUrl, findBuildLeagueSlug, buildsUrl } = require('../src/modules/poeNinjaLinks');
+const { profileUrl, characterUrl, findBuildLeagueSlug, buildsUrl } = require('../src/modules/poeNinjaLinks');
 
 const INDEX_STATE = {
   buildLeagues: [
@@ -23,6 +23,27 @@ test('a profile opens under the game, with the account written the way poe.ninja
 test('an account name without its number, or one that could leave the profile path, opens nothing', () => {
   for (const accountName of ['Esquetta', '', null, 'a/b#1234', 'a?b#1234', 'name#12', 'name#1234/../x', 'na me#1234']) {
     assert.equal(profileUrl({ poeVersion: 'poe2', accountName }), null, String(accountName));
+  }
+});
+
+test('a character opens on its own build page in the league, under the account poe.ninja names', () => {
+  assert.equal(
+    characterUrl({ poeVersion: 'poe2', leagueSlug: 'standard', accountName: 'Esquetta#4179', characterName: 'Juice_Deadeye' }),
+    'https://poe.ninja/poe2/builds/standard/character/Esquetta-4179/Juice_Deadeye'
+  );
+  assert.equal(
+    characterUrl({ poeVersion: 'poe1', leagueSlug: 'forbiddenrites', accountName: 'Some_Name#0042', characterName: 'Witch2' }),
+    'https://poe.ninja/poe1/builds/forbiddenrites/character/Some_Name-0042/Witch2'
+  );
+});
+
+test('a character without a known league, an account number or a plain name opens no character page', () => {
+  const good = { poeVersion: 'poe2', leagueSlug: 'standard', accountName: 'Esquetta#4179', characterName: 'Juice' };
+  for (const change of [
+    { leagueSlug: null }, { leagueSlug: '../x' }, { accountName: 'Esquetta' }, { characterName: '' },
+    { characterName: 'a/b' }, { characterName: '..' }, { characterName: 'na me' }, { characterName: 'x?y=1' }
+  ]) {
+    assert.equal(characterUrl({ ...good, ...change }), null, JSON.stringify(change));
   }
 });
 
@@ -54,6 +75,7 @@ test('main opens only the addresses this module builds, and never a renderer add
   const start = mainJs.indexOf('async function openPoeNinjaPage(');
   const body = mainJs.slice(start, mainJs.indexOf('\nasync function openBugReportIssue', start));
   assert.ok(start >= 0);
+  assert.match(body, /poeNinjaLinks\.characterUrl\(/);
   assert.match(body, /poeNinjaLinks\.profileUrl\(/);
   assert.match(body, /poeNinjaLinks\.buildsUrl\(/);
   assert.doesNotMatch(body, /request\.url/);

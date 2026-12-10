@@ -216,7 +216,7 @@ const elements = {
   characterPicker: document.getElementById('character-picker'),
   characterConnectBtn: document.getElementById('character-connect-btn'),
   characterLinks: document.getElementById('character-links'),
-  characterNinjaProfile: document.getElementById('character-ninja-profile'),
+  characterNinjaCharacter: document.getElementById('character-ninja-character'),
   characterNinjaBuilds: document.getElementById('character-ninja-builds'),
   characterConnectNote: document.getElementById('character-connect-note'),
   activeSession: document.getElementById('active-session'),
@@ -1513,7 +1513,7 @@ function setRuntimeSessionState(runtimeSession) {
   renderRuntimeSessionState();
 }
 
-// The character card's poe.ninja links: the account's profile, or the builds of the character's class in its league.
+// The character card's poe.ninja links: the character's own build page, or the builds of its class in its league.
 // Main builds the address from these parts and opens it in the browser.
 async function openCharacterOnPoeNinja(kind) {
   const account = state.account || null;
@@ -1527,6 +1527,7 @@ async function openCharacterOnPoeNinja(kind) {
       kind,
       poeVersion: normalizePoeVersion(summary.poeVersion) || normalizePoeVersion(account.activePoeVersion) || 'poe1',
       accountName: account.accountName || null,
+      characterName: summary.name || null,
       league: summary.league || null,
       className: visual.classLabel || null
     });
@@ -1631,11 +1632,11 @@ function renderCharacterSummaryCard() {
     elements.characterPicker.value = isReady ? summary.id : '';
   }
   if (elements.characterLinks) {
-    // The profile needs the account's four-digit number after its '#', the way poe.ninja names accounts.
-    const hasProfile = /#\d{4}$/.test(String(account?.accountName || ''));
+    // The character page needs the account's four-digit number after its '#', the way poe.ninja names accounts.
+    const hasNinjaAccount = /#\d{4}$/.test(String(account?.accountName || ''));
     elements.characterLinks.hidden = !isReady;
-    if (elements.characterNinjaProfile) {
-      elements.characterNinjaProfile.hidden = !hasProfile;
+    if (elements.characterNinjaCharacter) {
+      elements.characterNinjaCharacter.hidden = !hasNinjaAccount;
     }
   }
   const poeNote = getPoeDeviceNote();
@@ -3014,8 +3015,8 @@ function setupEventListeners() {
     elements.loginBugReportBackBtn.addEventListener('click', () => showLoginSignIn({ restoreFocus: true }));
   }
 
-  if (elements.characterNinjaProfile) {
-    elements.characterNinjaProfile.addEventListener('click', () => openCharacterOnPoeNinja('profile'));
+  if (elements.characterNinjaCharacter) {
+    elements.characterNinjaCharacter.addEventListener('click', () => openCharacterOnPoeNinja('character'));
   }
   if (elements.characterNinjaBuilds) {
     elements.characterNinjaBuilds.addEventListener('click', () => openCharacterOnPoeNinja('builds'));

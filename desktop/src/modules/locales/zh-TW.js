@@ -137,7 +137,7 @@
       'dashboard.unknownLeague': '未知聯盟',
       'dashboard.characterSyncNeeded': '需要同步角色',
       'dashboard.characterSynced': '已從 Path of Exile 同步',
-      'dashboard.ninjaProfile': 'poe.ninja 個人檔案',
+      'dashboard.ninjaCharacter': '我的構築',
       'dashboard.ninjaBuilds': '該職業的配置',
       'dashboard.ninjaLinkTitle': '在瀏覽器中開啟 poe.ninja',
       'dashboard.ninjaOpenFailed': '無法開啟 poe.ninja',
