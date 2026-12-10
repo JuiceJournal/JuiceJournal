@@ -1155,6 +1155,9 @@ function loadInventoryLoot(backend, session, priceService, overrides = {}) {
     crypto: { randomUUID: () => `loot-${++lootId}` },
     mainWindow: null,
     noteInventoryRead: () => {},
+    getValuableDropChaos: require('../src/modules/mapResultOverlayModel').getValuableDropChaos,
+    normalizeDropAlertDivine: require('../src/modules/mapResultOverlayModel').normalizeDropAlertDivine,
+    store: { get: () => undefined },
     console: { log() {}, warn() {} },
     setTimeout,
     clearTimeout,
@@ -1200,6 +1203,24 @@ test('main inventory loot raises a notification only while the overlay cannot sh
 
     assert.equal(notices.length, overlayOn ? 0 : 1);
     if (!overlayOn) assert.equal(notices[0][0], 'Channel');
+  }
+});
+
+test('with the overlay off, the notification names the best item worth the valuable drop threshold', async () => {
+  for (const [threshold, expected] of [[undefined, 'mapProfitBody · valuableDropBody:Divine Orb'], [0, 'mapProfitBody'], [5, 'mapProfitBody']]) {
+    const backend = createJournalBackend();
+    const session = backend.start({ mapName: 'Channel', startedAt: '2026-05-06T12:00:00.000Z' }, `session-${threshold}`);
+    const priceService = createFakePriceService({ prices: { 'Exalted Orb': 12, 'Divine Orb': 150 } });
+    const context = loadInventoryLoot(backend, session, priceService);
+    const notices = [];
+    context.isOverlayEnabled = () => false;
+    context.showNotification = (title, body) => notices.push(body);
+    context.t = (key, values = {}) => (values.name ? `${key}:${values.name}` : key);
+    context.store = { get: (key) => (key === 'dropAlertDivine' ? threshold : undefined) };
+
+    await context.addInventoryLoot(session.id, [{ name: 'Exalted Orb', quantity: 20 }, { name: 'Divine Orb', quantity: 1 }]);
+
+    assert.deepEqual(notices, [expected], String(threshold));
   }
 });
 

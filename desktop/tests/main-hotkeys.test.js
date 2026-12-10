@@ -777,6 +777,7 @@ test('renderer displays friendly hotkey labels, captures input, and saves normal
     inventoryReadEnabled: true,
     notifications: true,
     soundNotifications: false,
+    dropAlertDivine: 1,
     language: 'en',
     poeVersion: 'poe1',
     defaultLeaguePoe1: 'Standard',

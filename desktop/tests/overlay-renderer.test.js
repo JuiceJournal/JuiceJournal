@@ -26,6 +26,7 @@ function createElement(tagName = 'span') {
   const element = {
     tagName,
     textContent: '',
+    style: { setProperty(name, value) { element.style[name] = value; } },
     hidden: false,
     disabled: false,
     dataset: {},
@@ -1159,4 +1160,82 @@ test('Esc closes the note row without saving and gives the keyboard back', async
   // Main pushes the closed state and the row goes.
   card.resultCard({ noteOpen: false });
   assert.equal(card.noteForm.hidden, true);
+});
+// A fake Web Audio context that counts the tones it was asked to play.
+function createFakeAudio() {
+  const tones = [];
+  const param = () => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} });
+  class FakeAudioContext {
+    constructor() { this.currentTime = 0; this.destination = {}; }
+    createOscillator() {
+      const tone = { frequency: param(), connect: (node) => node, start() { tones.push(tone.frequency.value); }, stop() {} };
+      return tone;
+    }
+    createGain() { return { gain: param(), connect: (node) => node }; }
+  }
+  return { FakeAudioContext, tones };
+}
+
+function renderAlertResult(overlay, result, alert = {}) {
+  overlay.renderState({
+    visibility: 'visible',
+    mode: 'map-result',
+    dropAlertDivine: 1,
+    dropAlertSound: true,
+    ...alert,
+    mapResult: { visible: true, result: { id: 'result-1', profitCurrencyRates: RATES, poeVersion: 'poe1', netProfit: 400, ...result } }
+  });
+}
+
+test('a drop whose single item passes the threshold glows, renames the kicker and rings once per result', () => {
+  const overlay = loadOverlay();
+  const audio = createFakeAudio();
+  overlay.window.AudioContext = audio.FakeAudioContext;
+  const topOutputs = [
+    { label: 'Chaos Orb', quantityDelta: 300, valueDelta: 300 },
+    { label: 'Divine Orb', quantityDelta: 1, valueDelta: 100 }
+  ];
+
+  renderAlertResult(overlay, { topOutputs });
+  const [stack, divine] = overlay.drops.children;
+  assert.equal(stack.className, 'jj-drop', 'a big stack of cheap currency is not one valuable item');
+  assert.equal(divine.className, 'jj-drop is-valuable');
+  assert.equal(overlay.card.getAttribute('data-valuable-drop'), '');
+  assert.equal(overlay.kicker.textContent, 'Valuable drop');
+  assert.equal(audio.tones.length, 2);
+
+  // A pin, a note or a language change draws the card again: no second chime, and the glow goes on from where it was.
+  overlay.clock.now += 1500;
+  renderAlertResult(overlay, { topOutputs });
+  assert.equal(audio.tones.length, 2);
+  assert.equal(overlay.drops.children[1].style.animationDelay, '-1500ms');
+
+  // The next map rings again.
+  renderAlertResult(overlay, { id: 'result-2', topOutputs });
+  assert.equal(audio.tones.length, 4);
+});
+
+test('the drop alert stays quiet with sound notifications off, and marks nothing when off or without a Divine rate', () => {
+  const overlay = loadOverlay();
+  const audio = createFakeAudio();
+  overlay.window.AudioContext = audio.FakeAudioContext;
+  const topOutputs = [{ label: 'Divine Orb', quantityDelta: 2, valueDelta: 200 }];
+
+  renderAlertResult(overlay, { topOutputs }, { dropAlertSound: false });
+  assert.equal(overlay.drops.children[0].className, 'jj-drop is-valuable');
+  assert.equal(audio.tones.length, 0);
+
+  renderAlertResult(overlay, { id: 'result-2', topOutputs }, { dropAlertDivine: 0 });
+  assert.equal(overlay.drops.children[0].className, 'jj-drop');
+  assert.equal(overlay.card.getAttribute('data-valuable-drop'), null);
+  assert.equal(overlay.kicker.textContent, 'Map Complete');
+
+  renderAlertResult(overlay, { id: 'result-3', topOutputs, profitCurrencyRates: {} });
+  assert.equal(overlay.drops.children[0].className, 'jj-drop');
+  assert.equal(audio.tones.length, 0);
+
+  // Leaving the result card takes the mark off the card.
+  renderAlertResult(overlay, { id: 'result-4', topOutputs });
+  overlay.renderState({ visibility: 'visible', mode: 'runtime', primaryLine: 'Waiting' });
+  assert.equal(overlay.card.getAttribute('data-valuable-drop'), null);
 });

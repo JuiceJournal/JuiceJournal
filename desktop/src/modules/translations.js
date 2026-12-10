@@ -176,6 +176,7 @@ window.Translations = {
     'overlay.waitingForGame': 'Oyun bekleniyor',
     'overlay.waitingForSession': 'Runtime session bekleniyor',
     'overlay.mapComplete': 'Map Tamamlandı',
+    'overlay.valuableDrop': 'Değerli drop',
     'overlay.completedMap': 'Tamamlanan Map',
     'overlay.newMap': 'Yeni Map',
     'overlay.noEntryCost': 'Giriş maliyeti yok: kutuya tıklayıp yazabilirsin.',
@@ -548,6 +549,14 @@ window.Translations = {
     // Settings - Notifications
     'settings.desktopNotifications': 'Masaüstü bildirimlerini etkinleştir',
     'settings.soundNotifications': 'Ses bildirimlerini etkinleştir',
+    'settings.dropAlert': 'Değerli drop uyarısı',
+    'settings.dropAlertOff': 'Kapalı',
+    'settings.dropAlertHalf': '0,5 div',
+    'settings.dropAlertOne': '1 div',
+    'settings.dropAlertTwo': '2 div',
+    'settings.dropAlertFive': '5 div',
+    'settings.dropAlertTen': '10 div',
+    'settings.dropAlertDescription': "Tanesi en az bu kadar eden bir eşya overlay'deki map kartında parlar. Ses bildirimleri açıksa kısa bir çan sesi çalar.",
 
     // Settings - API
     'settings.onlineEnabled': 'Online özellikleri kullan',
@@ -1064,6 +1073,7 @@ window.Translations = {
     'overlay.waitingForGame': 'Waiting for game',
     'overlay.waitingForSession': 'Waiting for runtime session',
     'overlay.mapComplete': 'Map Complete',
+    'overlay.valuableDrop': 'Valuable drop',
     'overlay.completedMap': 'Completed Map',
     'overlay.newMap': 'New Map',
     'overlay.noEntryCost': 'No entry cost yet: click the box and type it.',
@@ -1436,6 +1446,14 @@ window.Translations = {
     // Settings - Notifications
     'settings.desktopNotifications': 'Enable desktop notifications',
     'settings.soundNotifications': 'Enable sound notifications',
+    'settings.dropAlert': 'Valuable drop alert',
+    'settings.dropAlertOff': 'Off',
+    'settings.dropAlertHalf': '0.5 div',
+    'settings.dropAlertOne': '1 div',
+    'settings.dropAlertTwo': '2 div',
+    'settings.dropAlertFive': '5 div',
+    'settings.dropAlertTen': '10 div',
+    'settings.dropAlertDescription': "An item worth at least this much glows on the overlay's map card. With sound notifications on, a short chime plays.",
 
     // Settings - API
     'settings.onlineEnabled': 'Use online features',

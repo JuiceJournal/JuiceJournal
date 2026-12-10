@@ -275,7 +275,9 @@
     el.drops.hidden = drops.length === 0;
     el.drops.replaceChildren.apply(el.drops, drops.map(function (drop) {
       var row = document.createElement('div');
-      row.className = 'jj-drop';
+      row.className = drop.valuable ? 'jj-drop is-valuable' : 'jj-drop';
+      // Rows are drawn again with the card, so the glow goes on from where it was rather than starting over.
+      if (drop.valuable) row.style.animationDelay = -(Date.now() - valuableDropSince) + 'ms';
       var slot = document.createElement('span');
       slot.className = 'jj-slot';
       var localIcon = getLocalItemIconPath(drop.label, poeVersion);
@@ -360,17 +362,65 @@
     setText(el.meta, state.metaLine || '');
   }
 
+  // The result and drops the alert last went off for, and when. The card is drawn again for a pin, a note or a language
+  // change; those neither ring again nor start the glow over.
+  var valuableDropKey = null;
+  var valuableDropSince = 0;
+  var chimeContext = null;
+
+  // A short rising chime, made here so the overlay ships no sound file.
+  function playDropChime() {
+    var AudioContextClass = root.AudioContext || root.webkitAudioContext;
+    if (!AudioContextClass) return;
+    try {
+      chimeContext = chimeContext || new AudioContextClass();
+      var start = chimeContext.currentTime + 0.02;
+      [880, 1318.5].forEach(function (frequency, index) {
+        var tone = chimeContext.createOscillator();
+        var gain = chimeContext.createGain();
+        var at = start + index * 0.12;
+        tone.type = 'sine';
+        tone.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(0.18, at + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.45);
+        tone.connect(gain).connect(chimeContext.destination);
+        tone.start(at);
+        tone.stop(at + 0.5);
+      });
+    } catch (error) {
+      // No sound device: the glow still marks the drop.
+    }
+  }
+
   /* ── Mode: Map Result ── */
   function renderMapResultMode(state) {
     var result = (state.mapResult && state.mapResult.result) || {};
     var rates = result.profitCurrencyRates || result.currencyRates || (state.mapResult && state.mapResult.profitCurrencyRates) || {};
     var poeVersion = result.poeVersion === 'poe2' ? 'poe2' : 'poe1';
     var overlayModel = root.mapResultOverlayModel;
-    var drops = overlayModel && typeof overlayModel.getMapResultDrops === 'function' ? overlayModel.getMapResultDrops(result) : [];
+    var valuableChaos = overlayModel && typeof overlayModel.getValuableDropChaos === 'function'
+      ? overlayModel.getValuableDropChaos(state.dropAlertDivine, rates)
+      : null;
+    var drops = overlayModel && typeof overlayModel.getMapResultDrops === 'function' ? overlayModel.getMapResultDrops(result, { valuableChaos: valuableChaos }) : [];
+    var valuable = drops.filter(function (drop) { return drop.valuable; });
     var itemCount = Math.max(0, parseInt(result.lootItemCount, 10) || 0);
     // A player can name a farm type anything, "constructor" included.
     var farmTypeKey = Object.prototype.hasOwnProperty.call(STORED_FARM_TYPE_KEYS, result.farmType) ? STORED_FARM_TYPE_KEYS[result.farmType] : null;
-    setKicker(root.t(result.lootUncounted ? 'overlay.mapCompleteUncounted' : 'overlay.mapComplete'));
+    setKicker(root.t(result.lootUncounted ? 'overlay.mapCompleteUncounted' : (valuable.length ? 'overlay.valuableDrop' : 'overlay.mapComplete')));
+    if (el.card) {
+      if (valuable.length) {
+        el.card.setAttribute('data-valuable-drop', '');
+      } else {
+        el.card.removeAttribute('data-valuable-drop');
+      }
+    }
+    var valuableKey = valuable.length ? String(result.id || '') + '|' + valuable.map(function (drop) { return drop.label; }).join('|') : null;
+    if (valuableKey && valuableKey !== valuableDropKey && state.visibility !== 'hidden') {
+      valuableDropKey = valuableKey;
+      valuableDropSince = Date.now();
+      if (state.dropAlertSound === true) playDropChime();
+    }
     setPrimary(
       farmTypeKey ? root.t(farmTypeKey) : (result.farmType || root.t('overlay.completedMap')),
       result.noLoot ? null : createProfitValue(result.netProfit, rates, poeVersion),
@@ -748,7 +798,10 @@
       el.card.hidden = visibility === 'hidden';
     }
 
-    if (mode !== 'map-result') setDrops([]);
+    if (mode !== 'map-result') {
+      setDrops([]);
+      if (el.card) el.card.removeAttribute('data-valuable-drop');
+    }
     if (mode === 'map-result') {
       renderMapResultMode(state);
     } else if (mode === 'start-map-prompt') {

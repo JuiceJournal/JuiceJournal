@@ -163,9 +163,9 @@ test('map result overlay model lists up to three named drops that are worth some
       { label: 'Fourth', valueDelta: 10 }
     ]
   })), [
-    { label: 'Chaos Orb', quantity: 40, valueDelta: 40, icon: 'https://cdn.example/chaos.png' },
-    { label: 'Divine Orb', quantity: 1, valueDelta: 300, icon: '' },
-    { label: 'Exalted Orb', quantity: 1, valueDelta: 20, icon: '' }
+    { label: 'Chaos Orb', quantity: 40, valueDelta: 40, icon: 'https://cdn.example/chaos.png', valuable: false },
+    { label: 'Divine Orb', quantity: 1, valueDelta: 300, icon: '', valuable: false },
+    { label: 'Exalted Orb', quantity: 1, valueDelta: 20, icon: '', valuable: false }
   ]);
   assert.deepEqual(getMapResultDrops(createCompletedResult({ topOutputs: undefined })), []);
   assert.deepEqual(getMapResultDrops(null), []);
