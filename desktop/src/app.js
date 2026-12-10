@@ -8496,8 +8496,22 @@ function renderPriceItemCount(count) {
   }
 }
 
-async function handlePricesUpdated({ poeVersion, league, itemCount } = {}) {
+async function handlePricesUpdated({ poeVersion, league, itemCount, pricedRunIds = [] } = {}) {
   renderPriceItemCount(itemCount);
+  // Runs whose loot had no price, or whose cost waited for the Divine rate, took them in main: read them again.
+  if (Array.isArray(pricedRunIds) && pricedRunIds.length > 0 && state.currentUser) {
+    await refreshTrackerData({ includeSessions: true, immediate: true });
+    const openId = state.selectedSession?.id;
+    if (openId && pricedRunIds.includes(openId)) {
+      const session = await window.electronAPI.getSessionDetails(openId).catch(() => null);
+      if (session && state.selectedSession?.id === openId) {
+        state.selectedSession = session;
+      }
+    }
+    const text = window.t('sessions.runsPriced', { count: pricedRunIds.length });
+    showToast(text, '', 'success');
+    announceStatus(text);
+  }
   clearLootArtMisses();
   await refreshProfitCurrencyRates(poeVersion || state.settings.poeVersion || 'poe1', league, { cacheOnly: true });
   renderLatestMapResult();
