@@ -137,7 +137,7 @@
       'dashboard.unknownLeague': 'Ligue inconnue',
       'dashboard.characterSyncNeeded': 'Synchronisation du personnage nécessaire',
       'dashboard.characterSynced': 'Synchronisé depuis Path of Exile',
-      'dashboard.ninjaProfile': 'Profil poe.ninja',
+      'dashboard.ninjaCharacter': 'Mon build',
       'dashboard.ninjaBuilds': 'Builds de la classe',
       'dashboard.ninjaLinkTitle': 'Ouvre poe.ninja dans le navigateur',
       'dashboard.ninjaOpenFailed': "Impossible d'ouvrir poe.ninja",

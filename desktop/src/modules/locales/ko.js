@@ -137,7 +137,7 @@
       'dashboard.unknownLeague': '알 수 없는 리그',
       'dashboard.characterSyncNeeded': '캐릭터 동기화 필요',
       'dashboard.characterSynced': 'Path of Exile에서 동기화됨',
-      'dashboard.ninjaProfile': 'poe.ninja 프로필',
+      'dashboard.ninjaCharacter': '내 빌드',
       'dashboard.ninjaBuilds': '클래스 빌드',
       'dashboard.ninjaLinkTitle': '브라우저에서 poe.ninja를 엽니다',
       'dashboard.ninjaOpenFailed': 'poe.ninja를 열 수 없습니다',

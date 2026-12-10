@@ -137,7 +137,7 @@
       'dashboard.unknownLeague': '不明なリーグ',
       'dashboard.characterSyncNeeded': 'キャラクターの同期が必要です',
       'dashboard.characterSynced': 'Path of Exile から同期済み',
-      'dashboard.ninjaProfile': 'poe.ninja プロフィール',
+      'dashboard.ninjaCharacter': '自分のビルド',
       'dashboard.ninjaBuilds': 'クラスのビルド',
       'dashboard.ninjaLinkTitle': 'ブラウザで poe.ninja を開きます',
       'dashboard.ninjaOpenFailed': 'poe.ninja を開けませんでした',
