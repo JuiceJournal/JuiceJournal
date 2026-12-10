@@ -474,6 +474,47 @@
       : { costChaos: 0, costPending: entry, costEntry: null };
   }
 
+  // Gives loot that counted 0 because its league had no price for it then (the first hours of a league) the price
+  // `priceOf` has now, as changeSessionLeague reads it; priced loot keeps its price. Answers null when no entry gets a
+  // price, or when the run's totals came from a stash diff and cannot follow its loot.
+  function priceUnpricedLoot(journal, sessionId, { priceOf, now }) {
+    const current = normalizeJournal(journal);
+    const session = requireSession(current, sessionId);
+    if (session.status !== 'active' && session.status !== 'completed') {
+      return null;
+    }
+    const timestamp = now.toISOString();
+    let priced = 0;
+    const nextLoot = (session.lootEntries || []).map((loot) => {
+      if (toNumber(loot.chaosValue) > 0) {
+        return loot;
+      }
+      const price = priceOf(loot.itemName) || null;
+      const chaosValue = toNumber(price?.chaosValue);
+      if (!(chaosValue > 0)) {
+        return loot;
+      }
+      priced += 1;
+      const divineValue = price?.divineValue === null || price?.divineValue === undefined ? NaN : Number(price.divineValue);
+      const icon = normalizeOptionalText(price?.icon, 500);
+      return {
+        ...loot,
+        chaosValue,
+        divineValue: Number.isFinite(divineValue) && divineValue >= 0 ? divineValue : null,
+        ...(icon && !loot.icon ? { icon } : {}),
+        updatedAt: timestamp
+      };
+    });
+    if (priced === 0) {
+      return null;
+    }
+    const { session: updated, totalsFollowLoot } = retotalSession(session, nextLoot, timestamp);
+    if (!totalsFollowLoot) {
+      return null;
+    }
+    return { journal: replaceSession(current, updated), session: updated, priced };
+  }
+
   function listSessions(journal, params = {}) {
     const limit = clampInteger(params.limit, 20, 1, 100);
     const offset = clampInteger(params.offset, 0, 0, Number.MAX_SAFE_INTEGER);
@@ -574,6 +615,7 @@
     listSessions,
     normalizeJournal,
     normalizeLeagueName,
+    priceUnpricedLoot,
     resumeSession,
     startSession,
     updateCost,

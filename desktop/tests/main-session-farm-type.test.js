@@ -1742,7 +1742,9 @@ test('main tells the main window when the session prices have loaded', async () 
   assert.deepEqual(JSON.parse(JSON.stringify(sent[0][1])), {
     poeVersion: 'poe2',
     league: 'Fate of the Vaal',
-    itemCount: 1
+    itemCount: 1,
+    // No run of the league lacked a price.
+    pricedRunIds: []
   });
 });
 

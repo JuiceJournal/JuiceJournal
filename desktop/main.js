@@ -1448,13 +1448,83 @@ function loadSessionPrices(session) {
 }
 
 // Tells the main window that the price list holds a league's prices, so its views can read the Divine and Mirror
-// rates from it without a sync of their own.
+// rates from it without a sync of their own. Runs of that league that lacked prices take them first (see
+// priceRunsWithoutPrices), and the window is told which.
 function notifyPricesUpdated(poeVersion, league, status) {
-  if (!mainWindow?.webContents || !status?.itemCount) {
+  if (!status?.itemCount) {
+    return;
+  }
+  let pricedRunIds = [];
+  try {
+    pricedRunIds = priceRunsWithoutPrices(poeVersion, league);
+  } catch (error) {
+    console.warn('Unable to price runs that lacked prices', error);
+  }
+  if (!mainWindow?.webContents) {
     return;
   }
 
-  mainWindow.webContents.send('prices-updated', { poeVersion, league, itemCount: status.itemCount });
+  mainWindow.webContents.send('prices-updated', { poeVersion, league, itemCount: status.itemCount, pricedRunIds });
+}
+
+// Loot read while poe.ninja had no price for it (the first hours of a league) counted 0, and a map that ended before
+// the Divine rate was known kept its farm type's cost pending. Once the price list holds a league's full prices, the
+// profile's runs in that league take what they lacked; nothing that has a price or a cost changes. The journal is read
+// and written in one step with nothing awaited between, so loot added meanwhile cannot be lost. Answers the ids of the
+// runs it changed.
+function priceRunsWithoutPrices(poeVersion, league) {
+  const holdsLeague = priceService.poeVersion === poeVersion
+    && priceService.league === league
+    && priceService.fullySynced
+    && priceService.getStatus().itemCount > 0;
+  if (!holdsLeague || !getMapResultsStoreKey()) {
+    return [];
+  }
+  const priceOf = (name) => {
+    const info = priceService.getPriceInfo(name);
+    return info ? { chaosValue: readLocalChaosPrice(name, poeVersion) || 0, divineValue: info.divineValue ?? null, icon: info.icon || null } : null;
+  };
+  const divineChaos = normalizePositiveRate(priceOf('Divine Orb')?.chaosValue);
+  const now = new Date();
+  let journal = readJournal();
+  const lacking = localJournal.normalizeJournal(journal).sessions.filter((session) => session.poeVersion === poeVersion
+    && session.league === league
+    && ((session.lootEntries || []).some((loot) => !(Number(loot.chaosValue) > 0))
+      || (session.status === 'completed' && session.costPending)));
+  const changed = [];
+  for (const session of lacking) {
+    let updated = null;
+    const priced = localJournal.priceUnpricedLoot(journal, session.id, { priceOf, now });
+    if (priced) {
+      ({ journal, session: updated } = priced);
+    }
+    const run = updated || session;
+    // The running map settles its cost as it ends (see endCurrentSession).
+    const costChaos = run.status === 'completed' && run.costPending ? convertFarmTypeCostToChaos(run.costPending, divineChaos) : null;
+    if (costChaos !== null) {
+      ({ journal, session: updated } = localJournal.updateCost(journal, run.id, costChaos, { source: 'farmType', now, entry: run.costPending }));
+    }
+    if (updated) {
+      changed.push({ session: updated, costSettled: costChaos !== null });
+    }
+  }
+  if (changed.length === 0) {
+    return [];
+  }
+
+  writeJournal(journal);
+  for (const { session, costSettled } of changed) {
+    if (currentSession?.id === session.id) {
+      currentSession = session;
+    }
+    if (session.status !== 'active') {
+      updateSessionMapResult(session, costSettled ? { inputValue: session.costChaos } : {});
+    }
+  }
+  if (changed.some(({ session }) => session.id === currentSession?.id)) {
+    updateOverlayWindow();
+  }
+  return changed.map(({ session }) => session.id);
 }
 
 // Loot without a value is priced from the local poe.ninja cache, as the server used to price it.
