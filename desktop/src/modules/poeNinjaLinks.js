@@ -21,14 +21,16 @@ function profileUrl({ poeVersion, accountName } = {}) {
   return account ? `${POE_NINJA}/${gamePath(poeVersion)}/profile/${encodeURIComponent(account)}` : null;
 }
 
-// One character's build page (items, tree, stats) in a league poe.ninja knows. Null when a part is missing or odd.
-function characterUrl({ poeVersion, leagueSlug, accountName, characterName } = {}) {
+// One character's page (items, tree, stats) under the account's profile. poe.ninja reads it from the public profile
+// when it is opened, so it shows any character, not only those in its builds list, and finds the league itself.
+// Null when a part is missing or odd.
+function characterUrl({ poeVersion, accountName, characterName } = {}) {
   const account = ninjaAccountName(accountName);
   const name = String(characterName || '').trim();
-  if (!account || !/^[a-z0-9]{1,40}$/.test(leagueSlug || '') || !/^[A-Za-z0-9_]{1,40}$/.test(name)) {
+  if (!account || !/^[A-Za-z0-9_]{1,40}$/.test(name)) {
     return null;
   }
-  return `${POE_NINJA}/${gamePath(poeVersion)}/builds/${leagueSlug}/character/${encodeURIComponent(account)}/${name}`;
+  return `${POE_NINJA}/${gamePath(poeVersion)}/profile/${encodeURIComponent(account)}/character/${name}`;
 }
 
 // poe.ninja's slug for a league, from its index of build leagues, current and old. Null when it has no such league.
