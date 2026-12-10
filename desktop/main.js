@@ -45,7 +45,12 @@ const {
 } = require('./src/modules/runtimeSessionModel');
 const { appendMapResult, getTopLootOutputs, normalizeMapResultForLedger } = require('./src/modules/mapResultStoreModel');
 const localJournal = require('./src/modules/localJournalModel');
-const { deriveMapResultOverlayState, getMapResultCardHeight } = require('./src/modules/mapResultOverlayModel');
+const {
+  deriveMapResultOverlayState,
+  getMapResultCardHeight,
+  getValuableDropChaos,
+  normalizeDropAlertDivine
+} = require('./src/modules/mapResultOverlayModel');
 const { buildFarmPublishPayload } = require('./src/modules/farmPublishPayloadModel');
 const { deriveOverlayState } = require('./src/modules/overlayStateModel');
 const { deriveCoach, COACH_OVERLAY_MESSAGES } = require('./src/modules/coachModel');
@@ -186,6 +191,7 @@ const MAIN_PROCESS_TRANSLATIONS = {
     sessionEndFailed: 'Map bitirilemedi',
     journalUnreadableBody: 'Günlüğün okunamadı. Ne yapacağını görmek için Juice Journal uygulamasını aç.',
     mapProfitBody: 'Kazanç {value}c',
+    valuableDropBody: 'Değerli drop: {name}',
     mapLossBody: 'Zarar {value}c',
     mapNoLootBody: 'Loot sayılmadı',
     mapLootUnreadBody: 'Bazı yeni eşyalar okunamadı; run detayından ekleyebilirsin',
@@ -265,6 +271,7 @@ const MAIN_PROCESS_TRANSLATIONS = {
     sessionEndFailed: 'Could not end the map',
     journalUnreadableBody: 'Your journal could not be read. Open Juice Journal for the next steps.',
     mapProfitBody: 'Profit {value}c',
+    valuableDropBody: 'Valuable drop: {name}',
     mapLossBody: 'Loss {value}c',
     mapNoLootBody: 'No loot counted',
     mapLootUnreadBody: 'Some new items could not be read; add them in the run detail',
@@ -342,6 +349,7 @@ const store = new Store({
     notifications: true,
     language: 'en',
     soundNotifications: false,
+    dropAlertDivine: 1,
     poeVersion: 'poe1',
     scanHotkey: DEFAULT_SCAN_HOTKEY,
     stashScanHotkey: DEFAULT_STASH_SCAN_HOTKEY,
@@ -4591,7 +4599,10 @@ function updateOverlayWindow({ character, runtimeSession } = {}) {
   overlayWindow.webContents.send('overlay-render-state', {
     ...overlayState,
     language: store.get('language'),
-    customFarmTypes: getStoredCustomFarmTypes()
+    customFarmTypes: getStoredCustomFarmTypes(),
+    // A map result card marks a drop worth this many Divine Orbs; the chime goes with the sound notifications.
+    dropAlertDivine: normalizeDropAlertDivine(store.get('dropAlertDivine')),
+    dropAlertSound: store.get('soundNotifications') === true
   });
 
   return overlayState;
@@ -5253,9 +5264,17 @@ async function addInventoryLoot(sessionId, items, mapCount = 1, unread = false, 
     count: items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0),
     mapName: updated.mapName || null
   });
-  // With the overlay off the game is in front of the in-app notice, so the result needs a notification of its own.
+  // With the overlay off the game is in front of the in-app notice, so the result needs a notification of its own. It
+  // names the best item that passes the valuable drop alert, as the overlay card would mark it.
   if (!isOverlayEnabled()) {
-    showNotification(updated.mapName || t('unknownMap'), t('mapProfitBody', { value: Math.round(updated.profitChaos) }));
+    const valuableChaos = priced
+      ? getValuableDropChaos(normalizeDropAlertDivine(store.get('dropAlertDivine')), { divineChaos: readLocalChaosPrice('Divine Orb', session.poeVersion) })
+      : null;
+    const valuable = valuableChaos
+      ? entries.filter((entry) => entry.chaosValue >= valuableChaos).sort((a, b) => b.chaosValue - a.chaosValue)[0]
+      : null;
+    const body = t('mapProfitBody', { value: Math.round(updated.profitChaos) });
+    showNotification(updated.mapName || t('unknownMap'), valuable ? `${body} · ${t('valuableDropBody', { name: valuable.itemName })}` : body);
   }
 }
 
@@ -6082,7 +6101,8 @@ async function confirmOnlineSend(settings) {
 const SETTINGS_ALLOWLIST = new Set([
   'apiUrl', 'onlineEnabled', 'poePath', 'autoStartSession', 'notifications',
   'soundNotifications', 'language', 'poeVersion', 'defaultLeaguePoe1', 'defaultLeaguePoe2',
-  'scanHotkey', 'stashScanHotkey', 'overlayEnabled', 'inventoryReadEnabled', 'lastKnownAccountState', 'theme'
+  'scanHotkey', 'stashScanHotkey', 'overlayEnabled', 'inventoryReadEnabled', 'lastKnownAccountState', 'theme',
+  'dropAlertDivine'
 ]);
 
 function applyDesktopSettings(settings = {}) {
@@ -6171,6 +6191,11 @@ function applyDesktopSettings(settings = {}) {
 
     if (key === 'onlineEnabled') {
       store.set(key, value === true);
+      continue;
+    }
+
+    if (key === 'dropAlertDivine') {
+      store.set(key, normalizeDropAlertDivine(value));
       continue;
     }
 

@@ -311,6 +311,7 @@ const elements = {
   inventoryReadEnabled: document.getElementById('inventory-read-enabled'),
   enableNotifications: document.getElementById('enable-notifications'),
   soundNotifications: document.getElementById('sound-notifications'),
+  dropAlertDivine: document.getElementById('drop-alert-divine'),
   defaultLeague: document.getElementById('default-league'),
   defaultLeagueSelect: document.getElementById('default-league-select'),
   activeLeagueContext: document.getElementById('active-league-context'),
@@ -2257,6 +2258,11 @@ function applySettingsDraftToDom(settingsDraft = {}) {
   if (elements.inventoryReadEnabled) elements.inventoryReadEnabled.checked = completeSettingsDraft.inventoryReadEnabled !== false;
   if (elements.enableNotifications) elements.enableNotifications.checked = completeSettingsDraft.notifications !== false;
   if (elements.soundNotifications) elements.soundNotifications.checked = Boolean(completeSettingsDraft.soundNotifications);
+  // A stored value that is not one of the choices shows as the default, 1 Divine Orb.
+  if (elements.dropAlertDivine) {
+    const threshold = String(completeSettingsDraft.dropAlertDivine ?? 1);
+    elements.dropAlertDivine.value = [...elements.dropAlertDivine.options].some((option) => option.value === threshold) ? threshold : '1';
+  }
   if (elements.scanHotkey) elements.scanHotkey.value = completeSettingsDraft.scanHotkey;
   if (elements.stashScanHotkey) elements.stashScanHotkey.value = completeSettingsDraft.stashScanHotkey;
   syncHotkeyDisplays();
@@ -6704,6 +6710,7 @@ async function handleSaveSettings() {
     inventoryReadEnabled: elements.inventoryReadEnabled ? elements.inventoryReadEnabled.checked : true,
     notifications: elements.enableNotifications.checked,
     soundNotifications: elements.soundNotifications ? elements.soundNotifications.checked : false,
+    dropAlertDivine: elements.dropAlertDivine ? Number(elements.dropAlertDivine.value) : 1,
     language: elements.globalLanguage ? elements.globalLanguage.value : 'en',
     poeVersion: activeVersion ? activeVersion.dataset.version : 'poe1',
     [leagueSettingKey]: visibleLeague,

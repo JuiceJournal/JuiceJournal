@@ -73,18 +73,42 @@
   const NOTE_ROW_GAP = 4;
   const NOTE_ROW_HEIGHT = 28;
 
-  // The drops the card lists: the first few top outputs that have a name and are worth something.
-  function getMapResultDrops(result) {
+  // The valuable drop alert's choices in Settings, in Divine Orbs a single item must be worth; 0 turns it off.
+  const DROP_ALERT_DIVINE_OPTIONS = Object.freeze([0, 0.5, 1, 2, 5, 10]);
+  const DEFAULT_DROP_ALERT_DIVINE = 1;
+
+  // A stored threshold that is not one of the choices (none saved yet, or a hand-edited file) is the default.
+  function normalizeDropAlertDivine(value) {
+    const threshold = Number(value);
+    return value !== null && value !== '' && DROP_ALERT_DIVINE_OPTIONS.includes(threshold) ? threshold : DEFAULT_DROP_ALERT_DIVINE;
+  }
+
+  // The least one item must be worth, in chaos, to be a valuable drop: the threshold at the run's own Divine rate. Without
+  // a threshold or a Divine rate no drop is called valuable.
+  function getValuableDropChaos(thresholdDivine, rates) {
+    const threshold = Number(thresholdDivine);
+    const divineChaos = Number(rates?.divineChaos);
+    return threshold > 0 && divineChaos > 0 ? threshold * divineChaos : null;
+  }
+
+  // The drops the card lists: the first few top outputs that have a name and are worth something. A drop is valuable
+  // when one of its items is worth valuableChaos or more, so a big stack of cheap currency never is.
+  function getMapResultDrops(result, { valuableChaos = null } = {}) {
     const outputs = Array.isArray(result?.topOutputs) ? result.topOutputs : [];
     return outputs
       .filter((output) => output && typeof output.label === 'string' && output.label.trim() && Number(output.valueDelta) > 0)
       .slice(0, MAX_DROPS)
-      .map((output) => ({
-        label: output.label,
-        quantity: Math.max(1, Math.floor(Number(output.quantityDelta)) || 1),
-        valueDelta: Number(output.valueDelta),
-        icon: typeof output.icon === 'string' ? output.icon : ''
-      }));
+      .map((output) => {
+        const quantity = Math.max(1, Math.floor(Number(output.quantityDelta)) || 1);
+        const valueDelta = Number(output.valueDelta);
+        return {
+          label: output.label,
+          quantity,
+          valueDelta,
+          icon: typeof output.icon === 'string' ? output.icon : '',
+          valuable: valuableChaos > 0 && valueDelta / quantity >= valuableChaos
+        };
+      });
   }
 
   // The overlay window grows by one row per listed drop, and by the note row while the note box is open.
@@ -97,8 +121,12 @@
   }
 
   return {
+    DROP_ALERT_DIVINE_OPTIONS,
+    DEFAULT_DROP_ALERT_DIVINE,
     deriveMapResultOverlayState,
     getMapResultDrops,
+    getValuableDropChaos,
+    normalizeDropAlertDivine,
     getMapResultCardHeight
   };
 });

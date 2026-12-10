@@ -574,3 +574,72 @@ test('farm type comparison: the Sessions page ranks the player own farm types by
     }
   }
 });
+
+test('valuable drop alert: the overlay card marks an item worth the threshold, and Settings can turn it off', async ({}, testInfo) => {
+  const backend = await startVisualBackend();
+  const isolatedProfile = createIsolatedProfile(testInfo, backend.baseUrl);
+  const bootstrap = createBootstrapScript(testInfo);
+  let electronApp;
+  seedLocalJournal(isolatedProfile.userDataDir, []);
+  const dropResult = (id) => ({
+    id,
+    farmType: 'Ritual',
+    poeVersion: 'poe1',
+    league: 'Standard',
+    durationSeconds: 380,
+    netProfit: 520,
+    profitState: 'positive',
+    topOutputs: [
+      { label: 'Chaos Orb', quantityDelta: 320, valueDelta: 320 },
+      { label: 'Divine Orb', quantityDelta: 2, valueDelta: 200 }
+    ],
+    profitCurrencyRates: PROFIT_RATES,
+    createdAt: '2026-12-10T12:00:00.000Z'
+  });
+
+  try {
+    electronApp = await electron.launch({
+      args: ['-r', bootstrap.bootstrapPath, path.join(__dirname, '..')],
+      cwd: path.join(__dirname, '..'),
+      env: isolatedProfile.env
+    });
+    const page = await waitForAppWindow(electronApp, /^Juice Journal$/i);
+    await waitForGuestReady(page);
+    await signInWithPoeOAuth(page);
+
+    // The default threshold is 1 Divine Orb: two Divine Orbs pass it, 320 Chaos Orbs worth more in all do not.
+    await showMapResultOverlay(page, dropResult('drop-alert-1'), { durationMs: 15000 });
+    const overlayWindow = await waitForOverlayWindow(electronApp);
+    const card = overlayWindow.locator('[data-overlay-state="visible"]');
+    await expect(card).toHaveAttribute('data-valuable-drop', '');
+    await expect(overlayWindow.locator('[data-overlay-kicker-label]')).toHaveText(/valuable drop/i);
+    const rows = overlayWindow.locator('.jj-drop');
+    await expect(rows.nth(0)).not.toHaveClass(/is-valuable/);
+    await expect(rows.nth(1)).toHaveClass(/is-valuable/);
+    await card.screenshot({ path: testInfo.outputPath('drop-alert-overlay.png') });
+
+    await page.locator('[data-page="settings"]').click();
+    await page.locator('[data-settings-tab="notifications"]').click();
+    const threshold = page.locator('#drop-alert-divine');
+    await expect(threshold).toHaveValue('1');
+    await page.locator('#settings-notifications').screenshot({ path: testInfo.outputPath('drop-alert-settings.png') });
+    await threshold.selectOption('0');
+    // The fixture's server is a random 127.0.0.1 port, which Save refuses; the default local address passes.
+    await page.locator('[data-settings-tab="api"]').click();
+    await page.locator('#api-url').fill('http://localhost:3001');
+    await page.locator('#save-settings').click();
+    await expect.poll(() => page.evaluate(async () => (await window.electronAPI.getSettings()).dropAlertDivine)).toBe(0);
+
+    await showMapResultOverlay(page, dropResult('drop-alert-2'), { durationMs: 15000 });
+    await expect(overlayWindow.locator('.jj-drop.is-valuable')).toHaveCount(0);
+    await expect(overlayWindow.locator('[data-overlay-state="visible"]')).not.toHaveAttribute('data-valuable-drop', '');
+  } finally {
+    if (electronApp) {
+      await shutdownElectronApp(electronApp).catch(() => {});
+    }
+    await closeServer(backend.server).catch(() => {});
+    for (const target of [isolatedProfile.rootDir, bootstrap.bootstrapDir]) {
+      fs.rmSync(target, { recursive: true, force: true });
+    }
+  }
+});

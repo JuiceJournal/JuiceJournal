@@ -318,6 +318,7 @@ test('main overlay window is created lazily only when overlay state is visible',
     MAIN_PROCESS_TRANSLATIONS: { en: {}, tr: {} },
     store: { get: (key) => (key === 'language' ? 'tr' : undefined) },
     getStoredCustomFarmTypes: () => [],
+    normalizeDropAlertDivine: require('../src/modules/mapResultOverlayModel').normalizeDropAlertDivine,
     overlayMapResultState: null,
     overlayInventoryStatus: null,
     overlayStartMapPromptState: null,
@@ -2736,4 +2737,23 @@ test('app start migrates the legacy auth token right before it reads it', () => 
   assert.ok(match, 'migrateLegacyAuthToken(); should come right before getDecryptedAuthToken()');
   assert.ok(match.index > whenReady, 'the migration belongs inside app.whenReady');
   assert.equal(source.split('migrateLegacyAuthToken();').length - 1, 1);
+});
+test('main settings keep the valuable drop alert to one of its choices, and the default for anything else', () => {
+  const writes = [];
+  const { normalizeDropAlertDivine } = require('../src/modules/mapResultOverlayModel');
+  const context = loadFunctions(['applyDesktopSettings'], {
+    SETTINGS_ALLOWLIST: new Set([...getSettingsAllowlist(), 'dropAlertDivine']),
+    normalizeDropAlertDivine,
+    store: {
+      set(key, value) {
+        writes.push([key, value]);
+      }
+    }
+  });
+
+  for (const value of [0, 0.5, 10, '2', 7, -1, 'lots', null]) {
+    context.applyDesktopSettings({ dropAlertDivine: value });
+  }
+  assert.deepEqual(writes.map(([, value]) => value), [0, 0.5, 10, 2, 1, 1, 1, 1]);
+  assert.ok(writes.every(([key]) => key === 'dropAlertDivine'));
 });
