@@ -2344,6 +2344,143 @@ body:has(.modal:not(.hidden)) :is(.nav, #logout-btn) {
   bottom: auto;
 }
 
+/* Which farm pays the player most: one row per farm type, best hourly profit first, a bar for its share of the best. */
+.sessions-farm-compare {
+  --farm-compare-columns: minmax(0, 2.2fr) minmax(0, 0.6fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(4rem, 1.4fr);
+  margin-bottom: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--bevel-sm);
+}
+
+.sessions-farm-compare[hidden] { display: none; }
+
+.farm-compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.farm-compare-title {
+  margin: 0;
+  color: var(--brass-light);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+}
+
+.farm-compare-head .sessions-summary-kicker {
+  flex-basis: auto;
+}
+
+.farm-compare-columns,
+.farm-compare-row {
+  display: grid;
+  grid-template-columns: var(--farm-compare-columns);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.farm-compare-columns {
+  padding: 0 0.5rem 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.farm-compare-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.farm-compare-row {
+  padding: 0.45rem 0.5rem;
+  border-radius: var(--bevel-xs);
+  background: rgb(var(--brass-rgb) / 0.03);
+}
+
+.farm-compare-row.is-best {
+  background: rgb(var(--brass-rgb) / 0.09);
+  box-shadow: inset 2px 0 0 var(--brass);
+}
+
+.farm-compare-row.is-few {
+  opacity: 0.6;
+}
+
+.farm-compare-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.farm-compare-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  color: var(--text-bright);
+  font-size: 0.82rem;
+}
+
+.farm-compare-label[data-farm-type] {
+  padding: 0.05rem 0.4rem;
+  border-radius: var(--bevel-xs);
+  background: color-mix(in srgb, var(--farm-color) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--farm-color) 40%, transparent);
+}
+
+.farm-compare-badge {
+  color: var(--text-muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.farm-compare-badge.is-best {
+  color: var(--brass);
+}
+
+.farm-compare-stat {
+  color: var(--text-bright);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.farm-compare-stat[data-profit-tier] {
+  color: var(--profit-tier-color);
+}
+
+.farm-compare-stat.is-rate {
+  font-weight: 700;
+}
+
+.farm-compare-bar {
+  position: relative;
+  height: 6px;
+  border-radius: var(--bevel-xs);
+  background: rgb(var(--brass-rgb) / 0.08);
+}
+
+.farm-compare-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--rate);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ember-deep), var(--brass));
+}
+
 .sessions-list {
   --session-columns: minmax(0, 2.4fr) minmax(0, 0.8fr) minmax(0, 0.6fr) minmax(0, 1.4fr) 7rem;
   display: flex;
@@ -5008,6 +5145,12 @@ option::checkmark {
   }
   .sessions-summary-runs {
     margin-left: 0;
+  }
+  .sessions-farm-compare {
+    --farm-compare-columns: minmax(0, 1.6fr) minmax(0, 0.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .farm-compare-bar {
+    display: none;
   }
 }
 

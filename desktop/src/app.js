@@ -273,6 +273,7 @@ const elements = {
 
   // Sessions
   sessionsSummary: document.getElementById('sessions-summary'),
+  sessionsFarmCompare: document.getElementById('sessions-farm-compare'),
   sessionsList: document.getElementById('sessions-list'),
   sessionFilter: document.getElementById('session-filter'),
   sessionVersionFilter: document.getElementById('session-version-filter'),
@@ -5974,6 +5975,7 @@ async function loadSessions() {
 
     const response = await window.electronAPI.getSessions(params);
     state.sessions = response?.sessions || [];
+    state.sessionsLoadedAt = Date.now();
     populateSessionFilterOptions(state.sessions);
     renderSessionsList();
   } catch (error) {
@@ -6413,6 +6415,7 @@ function renderSessionsSummary(sessions = []) {
   if (!runs.length) {
     summary.hidden = true;
     summary.innerHTML = '';
+    if (typeof renderFarmTypeComparison === 'function') void renderFarmTypeComparison(null);
     return;
   }
 
@@ -6469,6 +6472,87 @@ function renderSessionsSummary(sessions = []) {
     <div class="sessions-summary-runs" role="img" aria-label="${window.t('sessions.summaryBarsLabel', { count: bars.length })}" style="--baseline: ${baseline.toFixed(1)}%">${barsHTML}</div>
   `;
   summary.hidden = false;
+  if (typeof renderFarmTypeComparison === 'function') void renderFarmTypeComparison(context);
+}
+
+// Which farm type pays the player most in the summary's game and league. Main reads every counted run there, since the
+// list holds only the newest; the stats are read again once per list load or context, and drawn from the kept ones
+// otherwise (a language change). A read that a newer one overtook is dropped. One farm type has nothing to compare
+// with, so the card shows from two.
+const FARM_COMPARE_FEW_RUNS = 5;
+let farmCompare = { key: null, rows: [] };
+
+async function renderFarmTypeComparison(context) {
+  const card = elements.sessionsFarmCompare;
+  if (!card) return;
+  const hide = () => {
+    card.hidden = true;
+    card.innerHTML = '';
+  };
+  if (!context || !state.currentUser || typeof window.electronAPI?.getFarmTypeStats !== 'function') {
+    farmCompare = { key: null, rows: [] };
+    hide();
+    return;
+  }
+
+  const key = `${context.poeVersion}:${context.league}:${state.sessionsLoadedAt || 0}`;
+  if (farmCompare.key !== key) {
+    farmCompare = { key, rows: [] };
+    let stats = null;
+    try {
+      stats = await window.electronAPI.getFarmTypeStats({ poeVersion: context.poeVersion, league: context.league });
+    } catch {
+      stats = null;
+    }
+    if (farmCompare.key !== key) return;
+    farmCompare.rows = Array.isArray(stats?.farmTypes) ? stats.farmTypes : [];
+  }
+  if (farmCompare.rows.length < 2) {
+    hide();
+    return;
+  }
+  card.innerHTML = farmTypeComparisonHTML(farmCompare.rows, context);
+  card.hidden = false;
+}
+
+// Rows come best first by profit per hour; the bar is each one's share of the best hourly profit. A farm type with
+// fewer than FARM_COMPARE_FEW_RUNS maps is shown faded, since a few maps say little, and cannot be named the best.
+function farmTypeComparisonHTML(rows, { poeVersion, league }) {
+  const valueHTML = (amount) => profitCurrencyHTML(amount, 16, poeVersion, { league, signed: true });
+  const maxRate = Math.max(0, ...rows.map((row) => Number(row.profitPerHour) || 0));
+  const bestIndex = rows.findIndex((row) => row.runs >= FARM_COMPARE_FEW_RUNS && Number(row.profitPerHour) > 0);
+  const rowsHTML = rows.map((row, index) => {
+    const few = row.runs < FARM_COMPARE_FEW_RUNS;
+    const rate = Number(row.profitPerHour);
+    const width = maxRate > 0 && rate > 0 ? Math.max(2, (rate / maxRate) * 100) : 0;
+    const label = getSessionFarmTypeLabel({ farmTypeId: row.farmTypeId, poeVersion });
+    const badge = index === bestIndex
+      ? `<span class="farm-compare-badge is-best">${window.t('sessions.compareBest')}</span>`
+      : (few ? `<span class="farm-compare-badge">${window.t('sessions.compareFewMaps')}</span>` : '');
+    return `
+      <li class="farm-compare-row${few ? ' is-few' : ''}${index === bestIndex ? ' is-best' : ''}">
+        <span class="farm-compare-name"><span class="farm-compare-label"${farmTypeAttr(row.farmTypeId)}>${farmTypeIconHTML(row.farmTypeId)}<span>${escapeHTML(label)}</span></span>${badge}</span>
+        <span class="farm-compare-stat"><span class="visually-hidden">${window.t('sessions.summaryMaps')} </span>${row.runs}</span>
+        <span class="farm-compare-stat" data-profit-tier="${getProfitTierFor(row.avgProfit, poeVersion, { league })}"><span class="visually-hidden">${window.t('sessions.summaryAverage')} </span>${valueHTML(row.avgProfit)}</span>
+        <span class="farm-compare-stat is-rate"><span class="visually-hidden">${window.t('dashboard.perHour')} </span>${row.profitPerHour === null ? '-' : valueHTML(rate)}</span>
+        <span class="farm-compare-bar" aria-hidden="true" style="--rate: ${width.toFixed(1)}%"></span>
+      </li>
+    `;
+  }).join('');
+
+  return `
+    <div class="farm-compare-head">
+      <h3 class="farm-compare-title" id="sessions-farm-compare-title">${window.t('sessions.compareTitle')}</h3>
+      <span class="sessions-summary-kicker">${poeVersion === 'poe2' ? 'PoE 2' : 'PoE 1'} / <span lang="en">${escapeHTML(league)}</span> · ${window.t('sessions.compareScope')}</span>
+    </div>
+    <div class="farm-compare-columns" aria-hidden="true">
+      <span>${window.t('dashboard.farmType')}</span>
+      <span>${window.t('sessions.summaryMaps')}</span>
+      <span>${window.t('sessions.summaryAverage')}</span>
+      <span>${window.t('dashboard.perHour')}</span>
+    </div>
+    <ol class="farm-compare-list">${rowsHTML}</ol>
+  `;
 }
 
 function setCoachState(coach) {

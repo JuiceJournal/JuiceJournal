@@ -6594,6 +6594,11 @@ function setupIPC() {
     });
   });
 
+  // What each farm type earned in one game and league, for the Sessions page.
+  ipcMain.handle('get-farm-type-stats', async (event, context = {}) => {
+    return localJournal.getFarmTypeStats(readJournal(), getTrackerContextDefaults(context));
+  });
+
   ipcMain.handle('get-dashboard-stats', async (event, context = {}) => {
     return localJournal.getPersonalStats(readJournal(), {
       period: 'daily',
