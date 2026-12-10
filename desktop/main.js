@@ -2972,26 +2972,18 @@ function openAuthUrlInBrowser(authUrl) {
 // builds the address, so the renderer can open nothing but a poe.ninja page.
 async function openPoeNinjaPage(request = {}) {
   const poeVersion = request?.poeVersion === 'poe2' ? 'poe2' : 'poe1';
-  const kind = request?.kind;
-  if (kind !== 'character' && kind !== 'builds') {
-    return { opened: false };
-  }
-  let leagueSlug = null;
-  try {
-    leagueSlug = poeNinjaLinks.findBuildLeagueSlug(await priceService?.getIndexState(poeVersion), request.league);
-  } catch {
-    // poe.ninja's league list could not be read: the account's profile, or the builds page, where the player picks.
-  }
   let url = null;
-  if (kind === 'character') {
-    // A league poe.ninja does not list yet has no character page; the profile lists the account's characters.
-    url = poeNinjaLinks.characterUrl({
-      poeVersion,
-      leagueSlug,
-      accountName: request.accountName,
-      characterName: request.characterName
-    }) || poeNinjaLinks.profileUrl({ poeVersion, accountName: request.accountName });
-  } else {
+  if (request?.kind === 'character') {
+    // A name poe.ninja could not take: the profile, which lists the account's characters.
+    url = poeNinjaLinks.characterUrl({ poeVersion, accountName: request.accountName, characterName: request.characterName })
+      || poeNinjaLinks.profileUrl({ poeVersion, accountName: request.accountName });
+  } else if (request?.kind === 'builds') {
+    let leagueSlug = null;
+    try {
+      leagueSlug = poeNinjaLinks.findBuildLeagueSlug(await priceService?.getIndexState(poeVersion), request.league);
+    } catch {
+      // poe.ninja's league list could not be read: its builds page, where the player picks the league.
+    }
     url = poeNinjaLinks.buildsUrl({ poeVersion, leagueSlug, className: request.className });
   }
   if (!url) {

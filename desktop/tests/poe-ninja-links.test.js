@@ -26,21 +26,21 @@ test('an account name without its number, or one that could leave the profile pa
   }
 });
 
-test('a character opens on its own build page in the league, under the account poe.ninja names', () => {
+test('a character opens on its own page under the account poe.ninja names, with no league needed', () => {
   assert.equal(
-    characterUrl({ poeVersion: 'poe2', leagueSlug: 'standard', accountName: 'Esquetta#4179', characterName: 'Juice_Deadeye' }),
-    'https://poe.ninja/poe2/builds/standard/character/Esquetta-4179/Juice_Deadeye'
+    characterUrl({ poeVersion: 'poe2', accountName: 'Esquetta#4179', characterName: 'Juice_Deadeye' }),
+    'https://poe.ninja/poe2/profile/Esquetta-4179/character/Juice_Deadeye'
   );
   assert.equal(
-    characterUrl({ poeVersion: 'poe1', leagueSlug: 'forbiddenrites', accountName: 'Some_Name#0042', characterName: 'Witch2' }),
-    'https://poe.ninja/poe1/builds/forbiddenrites/character/Some_Name-0042/Witch2'
+    characterUrl({ poeVersion: 'poe1', accountName: 'Some_Name#0042', characterName: 'Witch2' }),
+    'https://poe.ninja/poe1/profile/Some_Name-0042/character/Witch2'
   );
 });
 
-test('a character without a known league, an account number or a plain name opens no character page', () => {
-  const good = { poeVersion: 'poe2', leagueSlug: 'standard', accountName: 'Esquetta#4179', characterName: 'Juice' };
+test('a character without an account number or a plain name opens no character page', () => {
+  const good = { poeVersion: 'poe2', accountName: 'Esquetta#4179', characterName: 'Juice' };
   for (const change of [
-    { leagueSlug: null }, { leagueSlug: '../x' }, { accountName: 'Esquetta' }, { characterName: '' },
+    { accountName: 'Esquetta' }, { characterName: '' },
     { characterName: 'a/b' }, { characterName: '..' }, { characterName: 'na me' }, { characterName: 'x?y=1' }
   ]) {
     assert.equal(characterUrl({ ...good, ...change }), null, JSON.stringify(change));
