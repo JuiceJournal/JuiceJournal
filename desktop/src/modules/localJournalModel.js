@@ -598,6 +598,49 @@
     };
   }
 
+  // What each farm type earned the player in one game and league, over every ended run whose loot was counted: the
+  // runs, their total and average profit, and profit per hour over the runs that have a length. Runs without a farm
+  // type are one group under null. Groups come by profit per hour, best first, then by average profit; a group with no
+  // run length has no hourly figure and comes after those that have one.
+  function getFarmTypeStats(journal, { poeVersion, league } = {}) {
+    const groups = new Map();
+    for (const session of normalizeJournal(journal).sessions) {
+      if (session.status !== 'completed' || isUncountedRun(session) || !matchesContext(session, { poeVersion, league })) {
+        continue;
+      }
+      const farmTypeId = session.farmTypeId || session.mapType || null;
+      const group = groups.get(farmTypeId) || { farmTypeId, runs: 0, totalProfit: 0, totalCost: 0, timedProfit: 0, timedSec: 0, bestProfit: null };
+      const profit = toNumber(session.profitChaos);
+      const durationSec = toNumber(session.durationSec);
+      group.runs += 1;
+      group.totalProfit += profit;
+      group.totalCost += toNumber(session.costChaos);
+      group.bestProfit = group.bestProfit === null ? profit : Math.max(group.bestProfit, profit);
+      if (durationSec > 0) {
+        group.timedProfit += profit;
+        group.timedSec += durationSec;
+      }
+      groups.set(farmTypeId, group);
+    }
+
+    const farmTypes = [...groups.values()].map((group) => ({
+      farmTypeId: group.farmTypeId,
+      runs: group.runs,
+      totalProfit: group.totalProfit,
+      avgProfit: group.totalProfit / group.runs,
+      avgCost: group.totalCost / group.runs,
+      bestProfit: group.bestProfit,
+      profitPerHour: group.timedSec > 0 ? group.timedProfit / (group.timedSec / 3600) : null
+    }));
+    farmTypes.sort((left, right) => {
+      if ((left.profitPerHour === null) !== (right.profitPerHour === null)) {
+        return left.profitPerHour === null ? 1 : -1;
+      }
+      return (right.profitPerHour ?? 0) - (left.profitPerHour ?? 0) || right.avgProfit - left.avgProfit;
+    });
+    return { poeVersion: poeVersion || null, league: league || null, farmTypes };
+  }
+
   return {
     MAX_COST_CHAOS,
     addLoot,
@@ -608,6 +651,7 @@
     deleteLoot,
     endSession,
     getActiveSession,
+    getFarmTypeStats,
     getPersonalStats,
     getSession,
     isUncountedRun,

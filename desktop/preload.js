@@ -64,6 +64,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   updateSessionCost: (sessionId, costChaos) => ipcRenderer.invoke('update-session-cost', sessionId, costChaos),
   getSessions: (params) => ipcRenderer.invoke('get-sessions', params),
   getDashboardStats: (context) => ipcRenderer.invoke('get-dashboard-stats', context),
+  getFarmTypeStats: (context) => ipcRenderer.invoke('get-farm-type-stats', context),
 
   // Loot islemleri
   addLoot: (data) => ipcRenderer.invoke('add-loot', data),

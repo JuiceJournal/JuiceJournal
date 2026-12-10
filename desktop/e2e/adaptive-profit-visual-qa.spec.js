@@ -501,3 +501,76 @@ test('adaptive profit visual QA: captures dashboard, sessions, stash result, and
     }
   }
 });
+
+// Runs of three farm types in the visual QA league, ended days ago so they stay out of today's stats.
+function createFarmComparisonSessions() {
+  const plan = [
+    { farmTypeId: 'ritual', count: 6, profit: 300, durationSec: 600 },
+    { farmTypeId: 'breach', count: 5, profit: 500, durationSec: 1200 },
+    { farmTypeId: 'expedition', count: 2, profit: 900, durationSec: 600 }
+  ];
+  const base = Date.now() - 3 * 24 * 60 * 60 * 1000;
+  let index = 0;
+  return plan.flatMap(({ farmTypeId, count, profit, durationSec }) => Array.from({ length: count }, () => {
+    index += 1;
+    const startedAt = new Date(base + index * 60 * 60 * 1000).toISOString();
+    return {
+      id: `farm-compare-${index}`,
+      mapName: 'Crimson Temple Map',
+      status: 'completed',
+      farmTypeId,
+      mapType: farmTypeId,
+      durationSec,
+      profitChaos: profit,
+      totalLootChaos: profit,
+      costChaos: 0,
+      poeVersion: 'poe1',
+      league: 'Standard',
+      startedAt,
+      endedAt: new Date(Date.parse(startedAt) + durationSec * 1000).toISOString(),
+      lootEntries: [{ itemName: 'Divine Orb', quantity: 1, chaosValue: profit, createdAt: startedAt }]
+    };
+  }));
+}
+
+test('farm type comparison: the Sessions page ranks the player own farm types by profit per hour', async ({}, testInfo) => {
+  const backend = await startVisualBackend();
+  const isolatedProfile = createIsolatedProfile(testInfo, backend.baseUrl);
+  const bootstrap = createBootstrapScript(testInfo);
+  let electronApp;
+  seedLocalJournal(isolatedProfile.userDataDir, createFarmComparisonSessions());
+
+  try {
+    electronApp = await electron.launch({
+      args: ['-r', bootstrap.bootstrapPath, path.join(__dirname, '..')],
+      cwd: path.join(__dirname, '..'),
+      env: isolatedProfile.env
+    });
+    const page = await waitForAppWindow(electronApp, /^Juice Journal$/i);
+    await waitForGuestReady(page);
+    await signInWithPoeOAuth(page);
+
+    await page.locator('[data-page="sessions"]').click();
+    const card = page.locator('#sessions-farm-compare');
+    await expect(card).toBeVisible();
+    const rows = card.locator('.farm-compare-row');
+    await expect(rows).toHaveCount(3);
+    // Expedition earns most per hour over two maps, too few to be named the best; Ritual is, ahead of Breach.
+    await expect(rows.nth(0)).toContainText('Expedition');
+    await expect(rows.nth(0)).toHaveClass(/is-few/);
+    await expect(rows.nth(1)).toContainText('Ritual');
+    await expect(rows.nth(1)).toHaveClass(/is-best/);
+    await expect(rows.nth(2)).toContainText('Breach');
+    await expect(rows.nth(1).locator('.farm-compare-stat').first()).toContainText('6');
+    await card.screenshot({ path: testInfo.outputPath('farm-compare.png') });
+    await page.locator('#sessions-page').screenshot({ path: testInfo.outputPath('farm-compare-sessions.png') });
+  } finally {
+    if (electronApp) {
+      await shutdownElectronApp(electronApp).catch(() => {});
+    }
+    await closeServer(backend.server).catch(() => {});
+    for (const target of [isolatedProfile.rootDir, bootstrap.bootstrapDir]) {
+      fs.rmSync(target, { recursive: true, force: true });
+    }
+  }
+});
