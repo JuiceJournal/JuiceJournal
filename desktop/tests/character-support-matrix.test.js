@@ -157,6 +157,20 @@ test('a Path of Exile 2 class id reads as its ascendancy, by the game\'s own num
   assert.equal(findCharacterSupportEntry({ poeVersion: 'poe2', className: 'Monk1' }), null);
 });
 
+test('the 1.0 ascendancies read by the ids in GGG\'s passive tree export, and never borrow Path of Exile 1 art', () => {
+  const read = (className) => readableClassName({ poeVersion: 'poe2', className });
+
+  assert.equal(read('Duelist1'), 'Master at Arms');
+  assert.equal(read('Duelist2'), 'Knight');
+  assert.equal(read('Shadow1'), 'Assassin');
+  assert.equal(read('Shadow2'), 'Infiltrator');
+  assert.equal(read('Witch3b'), 'Abyssal Lich');
+
+  // Path of Exile 1 has an Assassin with its own portrait; a Path of Exile 2 Assassin has none yet.
+  assert.equal(findCharacterSupportEntry({ poeVersion: 'poe2', className: 'Shadow1' }), null);
+  assert.equal(findCharacterSupportEntry({ poeVersion: 'poe2', className: 'Duelist2' }), null);
+});
+
 test('an unknown class id keeps its class and drops the number; other names stay as they are', () => {
   assert.equal(readableClassName({ poeVersion: 'poe2', className: 'Ranger2' }), 'Ranger');
   assert.equal(readableClassName({ poeVersion: 'poe2', className: 'Druid7' }), 'Druid');
