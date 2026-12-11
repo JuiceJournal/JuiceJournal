@@ -377,10 +377,13 @@
   });
 
   // GGG's API names a Path of Exile 2 ascendancy by the game's own id, the class and a number. The ids and names
-  // are the game's ascendancy list as poe2db.tw shows it (read 2026-11-22).
+  // are the game's ascendancy list as poe2db.tw shows it (read 2026-11-22); the Duelist and Shadow ones and Witch3b
+  // come from GGG's own passive tree export for 1.0.0 (grindinggear/poe2-skilltree-export, 73854d1).
   const POE2_CLASS_ID_NAMES = {
     Druid1: 'Oracle',
     Druid2: 'Shaman',
+    Duelist1: 'Master at Arms',
+    Duelist2: 'Knight',
     Huntress1: 'Amazon',
     Huntress2: 'Spirit Walker',
     Huntress3: 'Ritualist',
@@ -392,6 +395,8 @@
     Monk3: 'Acolyte of Chayula',
     Ranger1: 'Deadeye',
     Ranger3: 'Pathfinder',
+    Shadow1: 'Assassin',
+    Shadow2: 'Infiltrator',
     Sorceress1: 'Stormweaver',
     Sorceress2: 'Chronomancer',
     Sorceress3: 'Disciple of Varashta',
@@ -401,6 +406,7 @@
     Witch1: 'Infernalist',
     Witch2: 'Blood Mage',
     Witch3: 'Lich',
+    Witch3b: 'Abyssal Lich',
   };
 
   const POE2_CLASS_ID_BY_TOKEN = new Map(
