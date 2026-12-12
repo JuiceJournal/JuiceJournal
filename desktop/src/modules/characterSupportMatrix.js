@@ -79,18 +79,19 @@
     };
   }
 
-  function createAscendancySupportEntry({ poeVersion, baseClass, ascendancy, tone }) {
+  function createAscendancySupportEntry({ poeVersion, baseClass, ascendancy, tone, bannerSlug = null }) {
     const slug = toSlug(ascendancy);
+    const banner = bannerSlug || slug;
 
     return createEntry({
       poeVersion,
       baseClass,
       ascendancy,
       portraitKey: slug,
-      bannerKey: slug,
+      bannerKey: banner,
       tone,
       portraitPath: `assets/characters/${poeVersion}/${slug}.${poeVersion === 'poe1' ? 'jpg' : 'png'}`,
-      bannerPath: `assets/characters/banners/${poeVersion}/${slug}.jpg`,
+      bannerPath: `assets/characters/banners/${poeVersion}/${banner}.jpg`,
     });
   }
 
@@ -287,6 +288,10 @@
     { poeVersion: 'poe2', baseClass: 'Huntress', ascendancy: 'Ritualist', tone: 'violet' },
     { poeVersion: 'poe2', baseClass: 'Druid', ascendancy: 'Oracle', tone: 'verdant' },
     { poeVersion: 'poe2', baseClass: 'Druid', ascendancy: 'Shaman', tone: 'ember' },
+    { poeVersion: 'poe2', baseClass: 'Shadow', ascendancy: 'Assassin', tone: 'azure' },
+    { poeVersion: 'poe2', baseClass: 'Shadow', ascendancy: 'Infiltrator', tone: 'ember' },
+    // GGG has a portrait of the Abyssal Lich but no art of its own yet; it is the Lich's other form, so it shows the Lich's.
+    { poeVersion: 'poe2', baseClass: 'Witch', ascendancy: 'Abyssal Lich', tone: 'violet', bannerSlug: 'lich' },
   ].map(createAscendancySupportEntry);
 
   const PLAYABLE_CHARACTER_SUPPORT = [
@@ -349,6 +354,9 @@
     'poe2:huntress:ritualist',
     'poe2:druid:oracle',
     'poe2:druid:shaman',
+    'poe2:shadow:assassin',
+    'poe2:shadow:infiltrator',
+    'poe2:witch:abyssal-lich',
   ];
 
   const SUPPORT_BY_ID = new Map(
@@ -416,7 +424,7 @@
   // The ids that have artwork resolve to their entry; the others only get their name.
   const OBSERVED_RUNTIME_ALIASES = {};
   Object.entries(POE2_CLASS_ID_NAMES).forEach(([classId, name]) => {
-    const baseClass = classId.slice(0, -1);
+    const baseClass = classId.replace(/\d+[a-z]*$/, '');
     const entryId = `poe2:${toSlug(baseClass)}:${toSlug(name)}`;
     if (SUPPORT_BY_ID.has(entryId)) {
       OBSERVED_RUNTIME_ALIASES[`poe2:${toToken(classId)}`] = entryId;

@@ -98,13 +98,20 @@ test('every playable ascendancy uses portrait and banner files different from it
       .map((entry) => [`${entry.poeVersion}:${entry.baseClass}`, entry])
   );
 
+  // GGG has published no art of the Path of Exile 2 Shadow before ascending, only of its ascendancies.
+  const basesWithoutArt = new Set(['poe2:Shadow']);
   const sharedPortraits = [];
   const sharedBanners = [];
 
   PLAYABLE_CHARACTER_SUPPORT
     .filter((entry) => entry.ascendancy)
     .forEach((entry) => {
-      const baseEntry = baseEntries.get(`${entry.poeVersion}:${entry.baseClass}`);
+      const baseKey = `${entry.poeVersion}:${entry.baseClass}`;
+      const baseEntry = baseEntries.get(baseKey);
+      if (basesWithoutArt.has(baseKey)) {
+        assert.equal(baseEntry, undefined, `${baseKey} has art now: drop it from basesWithoutArt`);
+        return;
+      }
       assert.ok(baseEntry, `Missing base entry for ${entry.id}`);
 
       if (entry.portraitPath === baseEntry.portraitPath) {
@@ -166,8 +173,15 @@ test('the 1.0 ascendancies read by the ids in GGG\'s passive tree export, and ne
   assert.equal(read('Shadow2'), 'Infiltrator');
   assert.equal(read('Witch3b'), 'Abyssal Lich');
 
-  // Path of Exile 1 has an Assassin with its own portrait; a Path of Exile 2 Assassin has none yet.
-  assert.equal(findCharacterSupportEntry({ poeVersion: 'poe2', className: 'Shadow1' }), null);
+  // Path of Exile 1 has an Assassin too; the Path of Exile 2 one shows its own art.
+  const assassin = findCharacterSupportEntry({ poeVersion: 'poe2', className: 'Shadow1' });
+  assert.equal(assassin?.id, 'poe2:shadow:assassin');
+  assert.equal(assassin?.portraitPath, 'assets/characters/poe2/assassin.png');
+  assert.equal(findCharacterSupportEntry({ poeVersion: 'poe2', className: 'Shadow2' })?.id, 'poe2:shadow:infiltrator');
+  const abyssalLich = findCharacterSupportEntry({ poeVersion: 'poe2', className: 'Witch3b' });
+  assert.equal(abyssalLich?.id, 'poe2:witch:abyssal-lich');
+  assert.equal(abyssalLich?.bannerPath, 'assets/characters/banners/poe2/lich.jpg');
+  // GGG has published no art for the Duelist's ascendancies yet.
   assert.equal(findCharacterSupportEntry({ poeVersion: 'poe2', className: 'Duelist2' }), null);
 });
 
