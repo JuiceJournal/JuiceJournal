@@ -69,6 +69,20 @@ test('poe1 exchange data is indexed with chaos and divine values', () => {
   assert.equal(service.getPriceInfo('Mirror of Kalandra').icon, 'https://web.poecdn.com/mirror.png');
 });
 
+test('poe2 items keep the art poe.ninja serves itself since Conquerors of Wraeclast', () => {
+  const service = new PriceService();
+  service.setPoeVersion('poe2');
+  const image = 'https://assets.poe.ninja/poe2/items/stackablecurrency/currencyupgradetorare.webp';
+
+  service._indexCurrencyData({
+    core: { primary: 'exalted', rates: { divine: 1 / 40, chaos: 1 / 8 } },
+    items: [{ id: 'alch', name: 'Orb of Alchemy', image }],
+    lines: [{ id: 'alch', primaryValue: 0.5 }]
+  }, 'Currency');
+
+  assert.equal(service.getPriceInfo('Orb of Alchemy').icon, image);
+});
+
 test('price service lists its priced items with their icons and gives each its journal item type', () => {
   const service = new PriceService();
   service.setPoeVersion('poe1');

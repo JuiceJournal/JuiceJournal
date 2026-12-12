@@ -28,6 +28,7 @@ const PoeApiClient = require('./src/modules/poeApiClient');
 const PriceService = require('./src/modules/priceService');
 const PriceSnapshotStore = require('./src/modules/priceSnapshotStore');
 const { IconCache } = require('./src/modules/iconCache');
+const { IconConverter } = require('./src/modules/iconConverter');
 const StashAnalyzer = require('./src/modules/stashAnalyzer');
 const GameDetector = require('./src/modules/gameDetector');
 const win32Probe = require('./src/modules/win32Probe');
@@ -3893,6 +3894,26 @@ function getOverlayWindowBounds(overlayState = {}) {
   };
 }
 
+// Never shown: an empty page that decodes item art (see iconConverter.js).
+function createIconConverterWindow() {
+  const converterWindow = new BrowserWindow({
+    show: false,
+    skipTaskbar: true,
+    width: 100,
+    height: 100,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
+      allowRunningInsecureContent: false
+    }
+  });
+  converterWindow.webContents.on('will-navigate', (event) => event.preventDefault());
+  converterWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  return converterWindow;
+}
+
 function createOverlayWindow() {
   if (overlayWindow && !overlayWindow.isDestroyed()) {
     return overlayWindow;
@@ -7346,7 +7367,11 @@ app.whenReady().then(() => {
   priceService.readsTypeList = true;
   priceSnapshots = new PriceSnapshotStore({ dir: path.join(app.getPath('userData'), 'price-snapshots') });
   priceService.onSynced = (snapshot) => priceSnapshots.save(snapshot).then(() => dropItemIconIndex(snapshot.poeVersion));
-  iconCache = new IconCache({ dir: path.join(app.getPath('userData'), 'icon-cache') });
+  const iconConverter = new IconConverter({ createWindow: createIconConverterWindow });
+  iconCache = new IconCache({
+    dir: path.join(app.getPath('userData'), 'icon-cache'),
+    webpToPng: (data) => iconConverter.toPng(data)
+  });
   stashAnalyzer = new StashAnalyzer();
   inventoryWatcher = createInventoryWatcher();
   startCoach();

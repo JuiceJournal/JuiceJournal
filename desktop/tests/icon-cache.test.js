@@ -11,6 +11,8 @@ const { IconCache, normalizeIconUrl, getIconKey } = require('../src/modules/icon
 const CHAOS_URL = 'https://web.poecdn.com/gen/image/WzI1LDE0/d119a0d734/CurrencyRerollRare.png';
 const DIVINE_URL = 'https://web.poecdn.com/gen/image/WzI1LDE0/e1a54ff97d/CurrencyModValues.png';
 const EXALT_URL = 'https://web.poecdn.com/gen/image/WzI1LDE0/b102771c23/CurrencyAddModToRare.png';
+// How poe.ninja lists Path of Exile 2 art since Conquerors of Wraeclast.
+const NINJA_URL = 'https://assets.poe.ninja/poe2/items/stackablecurrency/currencyupgradetorare.webp';
 
 function createTempDir(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jj-icon-cache-'));
@@ -41,8 +43,9 @@ async function settle(cache) {
   }
 }
 
-test('icon cache only accepts https URLs on web.poecdn.com', () => {
+test('icon cache only accepts https URLs on the item art hosts', () => {
   assert.equal(normalizeIconUrl(CHAOS_URL), CHAOS_URL);
+  assert.equal(normalizeIconUrl(NINJA_URL), NINJA_URL);
   assert.equal(normalizeIconUrl(`${CHAOS_URL}#frag`), CHAOS_URL);
 
   for (const url of [
@@ -50,6 +53,8 @@ test('icon cache only accepts https URLs on web.poecdn.com', () => {
     'https://web.poecdn.com.evil.example/a.png',
     'https://evil.example/web.poecdn.com/a.png',
     'https://cdn.web.poecdn.com/a.png',
+    'https://poe.ninja/a.webp',
+    'https://assets.poe.ninja.evil.example/a.webp',
     'https://user:pass@web.poecdn.com/a.png',
     'https://web.poecdn.com:8443/a.png',
     'file:///C:/Windows/win.ini',
@@ -60,6 +65,50 @@ test('icon cache only accepts https URLs on web.poecdn.com', () => {
   ]) {
     assert.equal(normalizeIconUrl(url), null, String(url).slice(0, 80));
   }
+});
+
+test('WebP art is kept as PNG, which the inventory reader can open; other art is kept as it came', async (t) => {
+  const dir = createTempDir(t);
+  const { fetchIcon } = createFetch({ [NINJA_URL]: { contentType: 'image/webp', data: Buffer.from('webp') } });
+  const converted = [];
+  const cache = new IconCache({
+    dir,
+    fetchIcon,
+    webpToPng: async (data) => {
+      converted.push(data.toString());
+      return Buffer.from('png');
+    }
+  });
+
+  const file = fileURLToPath(await cache.ensureIconUrl(NINJA_URL));
+  await cache.ensureIconUrl(CHAOS_URL);
+
+  assert.equal(file, path.join(dir, `${getIconKey(NINJA_URL)}.png`));
+  assert.equal(fs.readFileSync(file, 'utf8'), 'png');
+  assert.deepEqual(converted, ['webp']);
+});
+
+test('WebP art that does not convert is not kept, and is tried again later', async (t) => {
+  const dir = createTempDir(t);
+  const { fetchIcon, calls } = createFetch({ [NINJA_URL]: { contentType: 'image/webp', data: Buffer.from('webp') } });
+  let now = 1000;
+  let works = false;
+  const cache = new IconCache({
+    dir,
+    fetchIcon,
+    now: () => now,
+    webpToPng: async () => {
+      if (!works) throw new Error('no window');
+      return Buffer.from('png');
+    }
+  });
+
+  assert.equal(await cache.ensureIconUrl(NINJA_URL), null);
+  assert.deepEqual(fs.readdirSync(dir), []);
+  works = true;
+  now += 11 * 60 * 1000;
+  assert.ok(await cache.ensureIconUrl(NINJA_URL));
+  assert.equal(calls.length, 2);
 });
 
 test('icon cache never fetches URLs outside the allow-list', async (t) => {

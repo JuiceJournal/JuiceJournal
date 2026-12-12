@@ -1,6 +1,7 @@
 /**
  * Icon Cache Module
- * Keeps poe.ninja item art (web.poecdn.com) on disk so game icons work offline and in the overlay.
+ * Keeps the item art poe.ninja lists on disk so game icons work offline and in the overlay. The art comes from GGG's
+ * CDN (web.poecdn.com) or, for Path of Exile 2 since Conquerors of Wraeclast, from poe.ninja's own (assets.poe.ninja).
  *
  * Files are named by a SHA-256 of the source URL and handed to pages as file:// URLs, which both page
  * CSPs already accept as 'self'. Lookups never wait for the network: a miss queues a background download.
@@ -12,7 +13,9 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
+// poe.ninja's relative image paths belong to the first.
 const ICON_HOST = 'web.poecdn.com';
+const ICON_HOSTS = [ICON_HOST, 'assets.poe.ninja'];
 const DEFAULT_MAX_BYTES = 64 * 1024 * 1024;
 const MAX_ICON_BYTES = 1024 * 1024;
 const MAX_URL_LENGTH = 2048;
@@ -29,7 +32,7 @@ const EXTENSIONS_BY_TYPE = {
 const CACHE_FILE_PATTERN = /^([a-f0-9]{64})\.(png|webp|jpg|gif)$/;
 
 /**
- * Returns the canonical URL when it points at GGG's CDN over HTTPS, otherwise null.
+ * Returns the canonical URL when it points at one of the item art hosts over HTTPS, otherwise null.
  */
 function normalizeIconUrl(url) {
   if (typeof url !== 'string' || url.length > MAX_URL_LENGTH) {
@@ -38,7 +41,7 @@ function normalizeIconUrl(url) {
 
   try {
     const parsed = new URL(url.trim());
-    if (parsed.protocol !== 'https:' || parsed.hostname !== ICON_HOST || parsed.port || parsed.username || parsed.password) {
+    if (parsed.protocol !== 'https:' || !ICON_HOSTS.includes(parsed.hostname) || parsed.port || parsed.username || parsed.password) {
       return null;
     }
     parsed.hash = '';
@@ -77,11 +80,14 @@ class IconCache {
    * @param {string} options.dir - Cache folder, e.g. userData/icon-cache
    * @param {number} [options.maxBytes] - Total size cap; least recently used icons are removed first
    * @param {Function} [options.fetchIcon] - (url) => Promise<{ contentType, data: Buffer }>
+   * @param {Function} [options.webpToPng] - (data: Buffer) => Promise<Buffer>. The inventory reader cannot open WebP,
+   *   so with this every icon is kept as a format it can.
    */
-  constructor({ dir, maxBytes = DEFAULT_MAX_BYTES, fetchIcon: fetchImpl = fetchIcon, now = Date.now } = {}) {
+  constructor({ dir, maxBytes = DEFAULT_MAX_BYTES, fetchIcon: fetchImpl = fetchIcon, webpToPng = null, now = Date.now } = {}) {
     this.dir = dir;
     this.maxBytes = maxBytes;
     this.fetchIcon = fetchImpl;
+    this.webpToPng = webpToPng;
     this.now = now;
     // key → { fileName, size, usedAt }, least recently used first. Loaded from disk on first use.
     this.entries = null;
@@ -236,10 +242,15 @@ class IconCache {
   async _download(key, iconUrl) {
     const tempPath = path.join(this.dir, `${key}.${crypto.randomBytes(4).toString('hex')}.tmp`);
     try {
-      const { contentType, data } = await this.fetchIcon(iconUrl);
-      const extension = EXTENSIONS_BY_TYPE[String(contentType || '').split(';')[0].trim().toLowerCase()];
+      const { contentType, data: received } = await this.fetchIcon(iconUrl);
+      let data = received;
+      let extension = EXTENSIONS_BY_TYPE[String(contentType || '').split(';')[0].trim().toLowerCase()];
       if (!extension || !Buffer.isBuffer(data) || data.length === 0 || data.length > MAX_ICON_BYTES) {
         throw new Error(`Unexpected icon response (${contentType || 'no content type'})`);
+      }
+      if (extension === '.webp' && this.webpToPng) {
+        data = await this.webpToPng(data);
+        extension = '.png';
       }
 
       const fileName = `${key}${extension}`;
