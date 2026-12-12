@@ -472,7 +472,7 @@ test('a sync records the item types it read, and PoE2 idols come from the Idols 
 test('PoE2 reads every overview poe.ninja lists, keeps Ultimatum and Vaal, and PoE1 asks for none of the new ones', () => {
   const listedByNinja = [
     'Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageSupportGems', 'Essences', 'SoulCores', 'Idols', 'Runes',
-    'Ritual', 'Expedition', 'Delirium', 'Breach', 'Verisium'
+    'Ritual', 'Expedition', 'Delirium', 'Breach', 'Verisium', 'Forgemarks'
   ];
   const expected = [...listedByNinja, 'Ultimatum', 'Vaal'].sort();
 

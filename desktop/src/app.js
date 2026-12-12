@@ -9840,7 +9840,7 @@ async function loadCurrencyPage() {
 
 // Fallback PoE leagues (used when API is unreachable)
 const FALLBACK_POE1_LEAGUES = ['Mirage', 'Hardcore Mirage', 'SSF Mirage', 'HC SSF Mirage', 'Standard', 'Hardcore'];
-const FALLBACK_POE2_LEAGUES = ['Fate of the Vaal', 'HC Fate of the Vaal', 'Standard', 'Hardcore'];
+const FALLBACK_POE2_LEAGUES = ['Conquerors of Wraeclast', 'HC Conquerors of Wraeclast', 'Standard', 'Hardcore'];
 
 // The leagues the Market picker offers for a game: poe.ninja's active ones first, then the server's, the league of the
 // newest kept list and the fallback names. A run's Edit offers the same list.
