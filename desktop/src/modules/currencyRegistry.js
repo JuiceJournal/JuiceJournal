@@ -47,7 +47,9 @@ const POE1_ITEM_TYPES = [
 const POE2_CURRENCY_TYPES = [
   'Currency', 'Fragments', 'UncutGems', 'SoulCores',
   'Idols', 'Runes', 'Essences', 'Expedition', 'Ultimatum', 'Vaal',
-  'Ritual', 'Abyss', 'Breach', 'Delirium', 'Verisium', 'LineageSupportGems'
+  'Ritual', 'Abyss', 'Breach', 'Delirium', 'Verisium', 'LineageSupportGems',
+  // Listed since Conquerors of Wraeclast (2026-12-11): Crimson Iron and the league's other materials.
+  'Forgemarks'
 ];
 const POE2_ITEM_TYPES = [];
 
@@ -69,7 +71,7 @@ const POE2_QUICK_SYNC = [
   'Currency', 'Fragments', 'Essences', 'Runes',
   'UncutGems', 'SoulCores', 'Idols', 'Vaal',
   'Expedition', 'Ultimatum',
-  'Ritual', 'Abyss', 'Breach', 'Delirium', 'Verisium', 'LineageSupportGems'
+  'Ritual', 'Abyss', 'Breach', 'Delirium', 'Verisium', 'LineageSupportGems', 'Forgemarks'
 ];
 
 // ─── Static core currencies (always present, per version) ─────────
