@@ -2657,8 +2657,8 @@ function normalizeSafeImageSrc(src) {
   try {
     const candidate = trimmed.startsWith('//') ? `https:${trimmed}` : trimmed;
     const parsed = new URL(candidate, window.location.href);
-    // Remote art comes from GGG's CDN only, the same rule as the icon cache's.
-    return parsed.protocol === 'https:' && parsed.host === 'web.poecdn.com' && !parsed.username && !parsed.password
+    // Remote art comes from GGG's CDN and poe.ninja's only, the same rule as the icon cache's.
+    return parsed.protocol === 'https:' && ['web.poecdn.com', 'assets.poe.ninja'].includes(parsed.host) && !parsed.username && !parsed.password
       ? parsed.href
       : '';
   } catch {

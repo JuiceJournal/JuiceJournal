@@ -1586,14 +1586,17 @@ test('a PoE 2 row with no art of its own falls back to its PoE 2 category art, a
   assert.equal(bundledFor('catalyst', 'poe1'), 'assets/currency/poe1/catalyst.png');
 });
 
-test('remote art loads from the game CDN and nowhere else', () => {
+test('remote art loads from the item art hosts and nowhere else', () => {
   const { normalizeSafeImageSrc } = loadCurrencyHelpers({ poeVersion: 'poe1' });
 
   assert.equal(normalizeSafeImageSrc('https://web.poecdn.com/gen/image/a.png'), 'https://web.poecdn.com/gen/image/a.png');
   assert.equal(normalizeSafeImageSrc('//web.poecdn.com/gen/image/a.png'), 'https://web.poecdn.com/gen/image/a.png');
+  assert.equal(normalizeSafeImageSrc('https://assets.poe.ninja/poe2/items/a.webp'), 'https://assets.poe.ninja/poe2/items/a.webp');
   assert.equal(normalizeSafeImageSrc('assets/currency/poe1/fragment.png'), 'assets/currency/poe1/fragment.png');
   for (const refused of [
     'https://tracker.example/x.png',
+    'https://poe.ninja/x.png',
+    'https://assets.poe.ninja.evil.example/x.png',
     'https://web.poecdn.com.evil.example/x.png',
     'https://web.poecdn.com@evil.example/x.png',
     'https://user@web.poecdn.com/x.png',

@@ -31,8 +31,8 @@ function getFunctionBody(source, functionName) {
   assert.fail(`Unable to parse ${functionName}`);
 }
 
-test('main and overlay BrowserWindows keep the renderer isolated and hardened', () => {
-  for (const functionName of ['createMainWindow', 'createOverlayWindow']) {
+test('every BrowserWindow keeps the renderer isolated and hardened', () => {
+  for (const functionName of ['createMainWindow', 'createOverlayWindow', 'createIconConverterWindow']) {
     const body = getFunctionBody(mainJs, functionName);
 
     assert.match(body, /contextIsolation:\s*true/);
@@ -52,6 +52,10 @@ test('desktop BrowserWindows block untrusted navigation and new windows', () => 
 
   assert.match(getFunctionBody(mainJs, 'createMainWindow'), /hardenWindowNavigation\(mainWindow,\s*TRUSTED_RENDERER_FILES\.main\)/);
   assert.match(getFunctionBody(mainJs, 'createOverlayWindow'), /hardenWindowNavigation\(overlayWindow,\s*TRUSTED_RENDERER_FILES\.overlay\)/);
+
+  const converterBody = getFunctionBody(mainJs, 'createIconConverterWindow');
+  assert.match(converterBody, /webContents\.on\('will-navigate', \(event\) => event\.preventDefault\(\)\)/);
+  assert.match(converterBody, /setWindowOpenHandler\(\(\) => \(\{ action: 'deny' \}\)\)/);
 });
 
 test('ipc handlers validate sender windows before running privileged channels', () => {
@@ -188,8 +192,8 @@ test('main cancels file requests that have a host before any window opens', () =
   assert.ok(mainJs.indexOf('blockRemoteFileRequests();', ready) < mainJs.indexOf('createMainWindow();', ready));
 });
 
-test('remote images are limited to the game CDN by the page policy too', () => {
-  assert.match(indexHtml, /img-src 'self' data: https:\/\/web\.poecdn\.com;/);
+test('remote images are limited to the item art hosts by the page policy too', () => {
+  assert.match(indexHtml, /img-src 'self' data: https:\/\/web\.poecdn\.com https:\/\/assets\.poe\.ninja;/);
   assert.doesNotMatch(indexHtml, /img-src[^;]*https:;/);
 });
 
