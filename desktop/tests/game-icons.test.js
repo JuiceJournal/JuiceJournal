@@ -87,7 +87,7 @@ test('the PoE 2 tabs for omens, bones, catalysts, emotions and Verisium show PoE
   const images = vm.runInNewContext(`${getBlock(appJs, 'const CURRENCY_IMAGE_VARIANTS')}\n({ CURRENCY_IMAGE_VARIANTS })`);
   const notice = fs.readFileSync(path.join(srcDir, 'assets', 'currency', 'NOTICE.md'), 'utf8');
 
-  for (const key of ['omen', 'abyssal-bone', 'catalyst', 'liquid-emotion', 'verisium', 'ultimatum', 'vaal-cultivation-orb']) {
+  for (const key of ['omen', 'abyssal-bone', 'catalyst', 'liquid-emotion', 'verisium', 'forgemark', 'ultimatum', 'vaal-cultivation-orb']) {
     const assetPath = `assets/currency/poe2/${key}.png`;
     assert.equal(images.CURRENCY_IMAGE_VARIANTS.poe2[key], assetPath);
     assert.ok(fs.existsSync(path.join(srcDir, assetPath)), assetPath);

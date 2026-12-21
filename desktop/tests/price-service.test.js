@@ -512,6 +512,7 @@ test('a PoE2 sync prices the newer overviews and lists each under its Currency p
     Breach: 'Refined Sibilant Catalyst',
     Delirium: 'Potent Liquid Ferocity',
     Verisium: 'Celestial Alloy',
+    Forgemarks: 'Auric Gold',
     LineageSupportGems: "Uul-Netol's Embrace",
     UncutGems: 'Uncut Spirit Gem (Level 20)',
     // Older leagues still list items in this overview.
@@ -537,13 +538,14 @@ test('a PoE2 sync prices the newer overviews and lists each under its Currency p
   assert.deepEqual(namesOf('catalyst'), ['Refined Sibilant Catalyst']);
   assert.deepEqual(namesOf('liquid_emotion'), ['Potent Liquid Ferocity']);
   assert.deepEqual(namesOf('verisium'), ['Celestial Alloy']);
+  assert.deepEqual(namesOf('forgemark'), ['Auric Gold']);
   assert.deepEqual(namesOf('gem'), ['Uncut Spirit Gem (Level 20)', "Uul-Netol's Embrace"]);
   assert.deepEqual(namesOf('ultimatum'), ['Soul Core of Azcapa']);
   assert.deepEqual(namesOf('other'), []);
 
   const { typeCounts, syncedTypes } = service.queryPrices();
   assert.equal(typeCounts.gem, 2);
-  for (const type of ['omen', 'abyssal_bone', 'catalyst', 'liquid_emotion', 'verisium', 'gem', 'ultimatum', 'vaal']) {
+  for (const type of ['omen', 'abyssal_bone', 'catalyst', 'liquid_emotion', 'verisium', 'forgemark', 'gem', 'ultimatum', 'vaal']) {
     assert.ok(syncedTypes.includes(type), type);
   }
 

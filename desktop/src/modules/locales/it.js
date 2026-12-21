@@ -707,6 +707,7 @@
       'category.abyssalBone': 'Abyssal Bone',
       'category.liquidEmotion': 'Liquid Emotion',
       'category.verisium': 'Verisium',
+      'category.forgemark': 'Forgemarks & Bloodmarks',
       'category.baseType': 'Tipo base',
       'category.other': 'Altro',
       'auditLogin': 'Accesso utente locale riuscito',

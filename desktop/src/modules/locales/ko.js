@@ -707,6 +707,7 @@
       'category.abyssalBone': '심연 뼈',
       'category.liquidEmotion': '액화 감정',
       'category.verisium': '베리시움',
+      'category.forgemark': 'Forgemarks & Bloodmarks',
       'category.baseType': '베이스 유형',
       'category.other': '기타',
       'auditLogin': '로컬 사용자 로그인 성공',

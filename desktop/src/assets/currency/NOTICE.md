@@ -16,7 +16,8 @@ divination-card, gem, unique, oil, beast, delirium-orb, catalyst, omen, tattoo,
 thread, astrolabe, incubator, runegraft, base-type, artifact, djinn-coin, allflame-ember, ducat, enshrouding-crystal, wombgift, vial, corpse, viscera, temple, scrying-orb, flask)
 and `poe2/idol.png`, `poe2/omen.png`, `poe2/abyssal-bone.png`, `poe2/catalyst.png`,
 `poe2/liquid-emotion.png`, `poe2/verisium.png`, `poe2/ultimatum.png` and
-`poe2/vaal-cultivation-orb.png` were taken from the same CDN.
+`poe2/vaal-cultivation-orb.png` were taken from the same CDN. `poe2/forgemark.png` was taken from
+poe.ninja's image host (`assets.poe.ninja`) and turned from WebP into PNG.
 Each shows one item of its category; `divination-card.png` is the inventory icon
 every divination card uses.
 

@@ -174,7 +174,7 @@ test('addLoot on an ended session adds the loot, recalculates the totals and kee
 
 test('addLoot keeps the item types of the PoE 2 Currency tabs', () => {
   const { journal } = startedJournal();
-  const itemTypes = ['omen', 'catalyst', 'abyssal_bone', 'liquid_emotion', 'verisium'];
+  const itemTypes = ['omen', 'catalyst', 'abyssal_bone', 'liquid_emotion', 'verisium', 'forgemark'];
   const { lootEntries } = addLoot(journal, 'session-1', itemTypes.map((itemType) => ({ itemName: itemType, itemType })), {
     createId: idFactory('loot'),
     now: NOW

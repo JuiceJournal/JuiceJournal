@@ -707,6 +707,7 @@
       'category.abyssalBone': 'アビサルボーン',
       'category.liquidEmotion': 'リキッドエモーション',
       'category.verisium': 'ヴェリシウム',
+      'category.forgemark': 'Forgemarks & Bloodmarks',
       'category.baseType': 'ベースタイプ',
       'category.other': 'その他',
       'auditLogin': 'ローカルユーザーのログインに成功しました',
