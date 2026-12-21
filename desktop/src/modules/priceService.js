@@ -96,7 +96,8 @@ const NINJA_ITEM_TYPES = {
   vaal: 'vaal',
   abyss: 'abyssal_bone',
   delirium: 'liquid_emotion',
-  verisium: 'verisium'
+  verisium: 'verisium',
+  forgemarks: 'forgemark'
 };
 
 // Cache duration: 10 minutes

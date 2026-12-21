@@ -2463,6 +2463,7 @@ const CURRENCY_IMAGE_VARIANTS = {
     catalyst: 'assets/currency/poe2/catalyst.png',
     'liquid-emotion': 'assets/currency/poe2/liquid-emotion.png',
     verisium: 'assets/currency/poe2/verisium.png',
+    forgemark: 'assets/currency/poe2/forgemark.png',
     ultimatum: 'assets/currency/poe2/ultimatum.png',
     // Not "vaal": that key is the Vaal Orb's, which a loot row shows.
     'vaal-cultivation-orb': 'assets/currency/poe2/vaal-cultivation-orb.png',
@@ -9513,6 +9514,7 @@ const POE2_CATEGORY_TYPES = [
   { value: 'catalyst', labelKey: 'category.catalyst', label: 'Catalyst', icon: 'catalyst' },
   { value: 'liquid_emotion', labelKey: 'category.liquidEmotion', label: 'Liquid Emotion', icon: 'liquid-emotion' },
   { value: 'verisium', labelKey: 'category.verisium', label: 'Verisium', icon: 'verisium' },
+  { value: 'forgemark', labelKey: 'category.forgemark', label: 'Forgemarks & Bloodmarks', icon: 'forgemark' },
   { value: 'ultimatum', labelKey: 'category.ultimatum', label: 'Ultimatum', icon: 'ultimatum' },
   { value: 'vaal', labelKey: 'category.vaal', label: 'Vaal', icon: 'vaal-cultivation-orb' },
   { value: 'other', labelKey: 'category.other', label: 'Other', icon: null, glyph: 'chest' },

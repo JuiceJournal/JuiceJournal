@@ -1408,7 +1408,7 @@ test('every category tab shows its bundled art or our line icon in a slot, never
     poe2: {
       currency: 'chaos', fragment: 'fragment', essence: 'essence', rune: 'rune', gem: 'uncut-gem',
       soul_core: 'soul-core', idol: 'idol', expedition: 'expedition', omen: 'omen', abyssal_bone: 'abyssal-bone',
-      catalyst: 'catalyst', liquid_emotion: 'liquid-emotion', verisium: 'verisium', ultimatum: 'ultimatum', vaal: 'vaal-cultivation-orb'
+      catalyst: 'catalyst', liquid_emotion: 'liquid-emotion', verisium: 'verisium', forgemark: 'forgemark', ultimatum: 'ultimatum', vaal: 'vaal-cultivation-orb'
     }
   };
   // All is our layers icon and Other, which is no game category, our chest.
@@ -1416,7 +1416,7 @@ test('every category tab shows its bundled art or our line icon in a slot, never
     poe1: { '': 'layers', other: 'chest' },
     poe2: { '': 'layers', other: 'chest' }
   };
-  for (const [poeVersion, tabCount] of [['poe1', 34], ['poe2', 17]]) {
+  for (const [poeVersion, tabCount] of [['poe1', 34], ['poe2', 18]]) {
     const tabs = renderCategoryRail(poeVersion).match(/<button [\s\S]*?<\/button>/g) || [];
     assert.equal(tabs.length, tabCount, poeVersion);
 
@@ -1570,6 +1570,7 @@ test('price types read as their localized tab label, never as the raw snake_case
     assert.equal(context.getCurrencyTypeLabel('abyssal_bone', poeVersion), 'category.abyssalBone');
     assert.equal(context.getCurrencyTypeLabel('liquid_emotion', poeVersion), 'category.liquidEmotion');
     assert.equal(context.getCurrencyTypeLabel('verisium', poeVersion), 'category.verisium');
+    assert.equal(context.getCurrencyTypeLabel('forgemark', poeVersion), 'category.forgemark');
   }
 });
 
@@ -1582,6 +1583,7 @@ test('a PoE 2 row with no art of its own falls back to its PoE 2 category art, a
   assert.equal(bundledFor('abyssal_bone', 'poe2'), 'assets/currency/poe2/abyssal-bone.png');
   assert.equal(bundledFor('liquid_emotion', 'poe2'), 'assets/currency/poe2/liquid-emotion.png');
   assert.equal(bundledFor('verisium', 'poe2'), 'assets/currency/poe2/verisium.png');
+  assert.equal(bundledFor('forgemark', 'poe2'), 'assets/currency/poe2/forgemark.png');
   assert.equal(bundledFor('omen', 'poe1'), 'assets/currency/poe1/omen.png');
   assert.equal(bundledFor('catalyst', 'poe1'), 'assets/currency/poe1/catalyst.png');
 });

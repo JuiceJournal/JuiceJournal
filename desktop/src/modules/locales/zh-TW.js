@@ -707,6 +707,7 @@
       'category.abyssalBone': '深淵骸骨',
       'category.liquidEmotion': '液態情緒',
       'category.verisium': 'Verisium',
+      'category.forgemark': 'Forgemarks & Bloodmarks',
       'category.baseType': '基底類型',
       'category.other': '其他',
       'auditLogin': '本機使用者登入成功',

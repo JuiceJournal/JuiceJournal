@@ -530,6 +530,7 @@ test('the PoE 2 rail tabs for the newer overviews have their strings in en and t
     assert.equal(translations[language]['category.abyssalBone'], 'Abyssal Bone');
     assert.equal(translations[language]['category.liquidEmotion'], 'Liquid Emotion');
     assert.equal(translations[language]['category.verisium'], 'Verisium');
+    assert.equal(translations[language]['category.forgemark'], 'Forgemarks & Bloodmarks');
   }
 });
 

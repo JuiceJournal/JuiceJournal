@@ -849,6 +849,7 @@ window.Translations = {
     'category.abyssalBone': 'Abyssal Bone',
     'category.liquidEmotion': 'Liquid Emotion',
     'category.verisium': 'Verisium',
+    'category.forgemark': 'Forgemarks & Bloodmarks',
     'category.baseType': 'Base Type',
     'category.other': 'Diğer',
 
@@ -1746,6 +1747,7 @@ window.Translations = {
     'category.abyssalBone': 'Abyssal Bone',
     'category.liquidEmotion': 'Liquid Emotion',
     'category.verisium': 'Verisium',
+    'category.forgemark': 'Forgemarks & Bloodmarks',
     'category.baseType': 'Base Type',
     'category.other': 'Other',
 
