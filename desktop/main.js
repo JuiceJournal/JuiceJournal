@@ -3884,7 +3884,11 @@ function getOverlayWindowBounds(overlayState = {}) {
       : overlayState.mode === 'map-result'
         ? getMapResultCardHeight(overlayState.mapResult?.result, { noteOpen: overlayState.mapResult?.noteOpen === true })
         // A first-map step is a sentence or two, which wraps.
-        : overlayState.mode === 'coach' ? 150 : 112;
+        : overlayState.mode === 'coach'
+          ? 150
+          // The active map's line of farm types, game and league may wrap onto a second 17px line. The card takes no
+          // clicks here, so the spare strip under a one-line card costs nothing.
+          : (overlayState.mode || 'runtime') === 'runtime' ? 130 : 112;
 
   return {
     width,

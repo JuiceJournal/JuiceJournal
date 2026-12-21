@@ -193,7 +193,9 @@ test('main sizes the overlay window to the map result card and keeps the other m
   assert.equal(bounds({ mode: 'map-result', mapResult: { noteOpen: true, result: { topOutputs: [] } } }).height, 144);
   assert.equal(bounds({ mode: 'map-result', mapResult: { noteOpen: true, result: { topOutputs: [drop('a'), drop('b'), drop('c')] } } }).height, 220);
   assert.equal(bounds({ mode: 'map-result', mapResult: { noteOpen: false, result: { topOutputs: [] } } }).height, 112);
-  assert.equal(bounds({ mode: 'runtime' }).height, 112);
+  // The active map's card has room for a second line of farm types.
+  assert.equal(bounds({ mode: 'runtime' }).height, 130);
+  assert.equal(bounds({}).height, 130);
   assert.equal(bounds({ mode: 'inventory-status' }).height, 112);
   // The start prompt has room for the entry cost box and the note box under its farm types: the 350 of the cost box, and
   // the note field's 15px label, 6px gap, 28px box and the form's 8px gap on top.

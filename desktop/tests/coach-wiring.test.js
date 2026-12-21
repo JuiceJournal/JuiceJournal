@@ -449,5 +449,5 @@ test('the steps are wired where no extracted function can show a slip: the overl
   assert.match(mainJs, /function coachOverlayState\(overlayState\) \{/);
   assert.match(mainJs, /key\.startsWith\('farmTypeCosts:'\) \|\| key\.startsWith\('firstMapCoach:'\)\)/);
   assert.match(mainJs, /if \(coachTimer\) \{\r?\n\s+clearInterval\(coachTimer\);\r?\n\s+coachTimer = null;/);
-  assert.match(mainJs, /overlayState\.mode === 'coach' \? 150 : 112;/);
+  assert.match(mainJs, /overlayState\.mode === 'coach'\s*\? 150\b/);
 });

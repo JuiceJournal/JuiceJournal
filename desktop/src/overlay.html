@@ -293,6 +293,19 @@
       gap: 12px;
       color: var(--text-secondary);
       font-size: 12.5px;
+      /* A row of the card's grid: without this a long line pushes the time past the card's edge. */
+      min-width: 0;
+    }
+
+    /* The active map's line (farm types, game, league) wraps onto a second line before it is cut; the time stays whole
+       beside its first line. The window leaves room for that line (getOverlayWindowBounds). */
+    [data-overlay-mode="runtime"] .jj-secondary-row { align-items: flex-start; }
+    [data-overlay-mode="runtime"] .jj-secondary {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .jj-secondary {
