@@ -100,3 +100,14 @@ test('game art on the result card stays 20px or smaller in the 112px window', ()
 test('an uncounted map result uses the warning colour', () => {
   assert.match(overlayCss, /\[data-overlay-mode="map-result"\]\[data-overlay-tone="uncounted"\]\s*\{\s*--tone:\s*var\(--gold\);\s*\}/);
 });
+
+test('the active map line wraps to two lines and the time beside it stays whole', () => {
+  const rule = (selector) => overlayCss.match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))[1];
+  // A grid row is never narrower than its content unless it says so, and the time must not leave the card.
+  assert.match(rule('\\.jj-secondary-row'), /min-width:\s*0;/);
+  assert.match(rule('\\.jj-meta'), /flex-shrink:\s*0;/);
+  const wrapped = rule('\\[data-overlay-mode="runtime"\\] \\.jj-secondary');
+  assert.match(wrapped, /-webkit-line-clamp:\s*2;/);
+  assert.match(wrapped, /white-space:\s*normal;/);
+  assert.match(wrapped, /overflow-wrap:\s*anywhere;/);
+});
