@@ -888,6 +888,7 @@
       inventoryStatus_unsupported: 'In diesem Spiel nicht verfügbar. Inventar-Lesen gibt es vorerst nur für PoE 2.',
       inventoryStatus_notReady: 'Preise werden geladen. Versuch es gleich noch einmal.',
       inventoryStatus_failed: 'Dein Inventar konnte nicht gelesen werden. Versuch es noch einmal.',
+      inventoryStatus_hotkeyTaken: '{key} ist belegt. Eine andere App hält die Taste; wähl in den Einstellungen unter Tastenkürzel eine andere.',
       inventoryStatus_resolution: 'Bei dieser Auflösung nicht verfügbar. Inventar-Lesen braucht vorerst ein Fenster mit 1080 bis 1440 Pixeln Höhe.',
       inventoryStatus_saveFailed: 'Der Loot dieser Karte konnte nicht gespeichert werden.',
       mapDuration: '{minutes}m {seconds}s',

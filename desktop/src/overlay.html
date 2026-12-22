@@ -298,9 +298,11 @@
     }
 
     /* The active map's line (farm types, game, league) wraps onto a second line before it is cut; the time stays whole
-       beside its first line. The window leaves room for that line (getOverlayWindowBounds). */
-    [data-overlay-mode="runtime"] .jj-secondary-row { align-items: flex-start; }
-    [data-overlay-mode="runtime"] .jj-secondary {
+       beside its first line. A status line wraps the same way. The window leaves room for that line (getOverlayWindowBounds). */
+    [data-overlay-mode="runtime"] .jj-secondary-row,
+    [data-overlay-mode="inventory-status"] .jj-secondary-row { align-items: flex-start; }
+    [data-overlay-mode="runtime"] .jj-secondary,
+    [data-overlay-mode="inventory-status"] .jj-secondary {
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;

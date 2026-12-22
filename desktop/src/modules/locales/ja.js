@@ -888,6 +888,7 @@
       inventoryStatus_unsupported: 'このゲームでは利用できません。インベントリ読み取りは現在 PoE 2 専用です。',
       inventoryStatus_notReady: '価格を読み込み中です。少ししてからもう一度お試しください。',
       inventoryStatus_failed: 'インベントリを読み取れませんでした。もう一度お試しください。',
+      inventoryStatus_hotkeyTaken: '{key} は使用中です。別のアプリが使っています。設定の「ホットキー」で別のキーを選んでください。',
       inventoryStatus_resolution: 'この解像度では利用できません。インベントリ読み取りには現在 高さ 1080〜1440 ピクセルのウィンドウが必要です。',
       inventoryStatus_saveFailed: 'このマップの戦利品を保存できませんでした。',
       mapDuration: '{minutes}分{seconds}秒',

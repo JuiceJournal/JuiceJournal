@@ -888,6 +888,7 @@
       inventoryStatus_unsupported: 'Недоступно в этой игре. Чтение инвентаря пока работает только в PoE 2.',
       inventoryStatus_notReady: 'Цены загружаются. Попробуй чуть позже.',
       inventoryStatus_failed: 'Не удалось прочитать инвентарь. Попробуй ещё раз.',
+      inventoryStatus_hotkeyTaken: '{key} занята. Её держит другое приложение; выбери другую в разделе «Настройки > Горячие клавиши».',
       inventoryStatus_resolution: 'Недоступно при этом разрешении. Для чтения инвентаря пока нужно окно высотой от 1080 до 1440 пикселей.',
       inventoryStatus_saveFailed: 'Не удалось сохранить лут этой карты.',
       mapDuration: '{minutes} мин {seconds} с',

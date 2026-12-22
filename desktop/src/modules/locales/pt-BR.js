@@ -888,6 +888,7 @@
       inventoryStatus_unsupported: 'Não disponível neste jogo. Por enquanto, a leitura do inventário é só para PoE 2.',
       inventoryStatus_notReady: 'Os preços estão carregando. Tente de novo daqui a pouco.',
       inventoryStatus_failed: 'Não foi possível ler seu inventário. Tente de novo.',
+      inventoryStatus_hotkeyTaken: '{key} está ocupada. Outro app está usando; escolha outra tecla em Configurações, na seção Atalhos.',
       inventoryStatus_resolution: 'Não disponível nesta resolução. Por enquanto, a leitura do inventário precisa de uma janela de 1080 a 1440 pixels de altura.',
       inventoryStatus_saveFailed: 'Não foi possível salvar o loot deste mapa.',
       mapDuration: '{minutes}m {seconds}s',
