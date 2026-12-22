@@ -1,6 +1,6 @@
 {
   "name": "juice-journal-desktop",
-  "version": "1.0.18",
+  "version": "1.0.19",
   "description": "Juice Journal",
   "main": "main.js",
   "scripts": {
