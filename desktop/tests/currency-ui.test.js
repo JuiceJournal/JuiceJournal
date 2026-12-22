@@ -137,7 +137,9 @@ test('currency page uses an integrated left market category list', () => {
   assert.match(indexHtml, /class="currency-market-layout"/);
   assert.match(indexHtml, /class="currency-type-panel"/);
   assert.match(indexHtml, /id="currency-type-filter" class="currency-type-tabs"/);
-  assert.match(stylesCss, /\.currency-market-layout\s*\{[\s\S]*grid-template-columns:\s*212px minmax\(0,\s*1fr\)/);
+  assert.match(stylesCss, /\.currency-market-layout\s*\{[\s\S]*grid-template-columns:\s*236px minmax\(0,\s*1fr\)/);
+  // The rail's own column is no wider than the rail, so a long label is cut and the rail never scrolls sideways.
+  assert.match(stylesCss, /\.currency-type-tabs\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\);/);
   assert.match(stylesCss, /\.currency-type-tabs\s*\{[\s\S]*overflow-y:\s*auto/);
   assert.doesNotMatch(getCssRule('.currency-type-panel'), /background:/);
 });

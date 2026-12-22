@@ -3911,7 +3911,8 @@ body:has(.modal:not(.hidden)) :is(.nav, #logout-btn) {
 
 .currency-market-layout {
   display: grid;
-  grid-template-columns: 212px minmax(0, 1fr);
+  /* Wide enough for the longest tab label, "Forgemarks & Bloodmarks", beside its art and count. */
+  grid-template-columns: 236px minmax(0, 1fr);
   gap: 0.85rem;
   align-items: start;
 }
@@ -3945,6 +3946,8 @@ body:has(.modal:not(.hidden)) :is(.nav, #logout-btn) {
    header later, it keeps that height. */
 .currency-type-tabs {
   display: grid;
+  /* One column no wider than the rail: a label too long for it ends in an ellipsis and never scrolls the rail sideways. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.2rem;
   max-height: calc(100vh - var(--header-height) - 8rem);
   overflow-y: auto;
