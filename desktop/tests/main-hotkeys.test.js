@@ -265,21 +265,78 @@ test('main hotkeys roll back to existing registrations when a new shortcut canno
   ]);
 });
 
-test('hotkey registration from the hotkey gate warns instead of throwing', () => {
-  const warnings = [];
-  const context = loadFunctions(mainJsPath, ['tryRegisterGlobalShortcuts'], {
-    registerGlobalShortcuts() {
-      throw new Error('Unable to register global shortcut: F9');
+function loadHotkeyGateRegistration({ taken = [] } = {}) {
+  const calls = { registered: [], warnings: [], statuses: [], reads: 0 };
+  const handlers = new Map();
+  const context = loadFunctions(mainJsPath, ['registerAvailableHotkeys', 'reportTakenHotkeys', 'tryRegisterGlobalShortcuts'], {
+    globalShortcut: {
+      unregisterAll() {
+        handlers.clear();
+      },
+      register(accelerator, handler) {
+        calls.registered.push(accelerator);
+        if (context.taken.includes(accelerator)) {
+          return false;
+        }
+        handlers.set(accelerator, handler);
+        return true;
+      }
+    },
+    taken,
+    reportedTakenHotkeys: new Set(),
+    getValidatedHotkeySettings: () => ({ scanHotkey: 'F9', stashScanHotkey: 'CommandOrControl+Shift+L' }),
+    formatAcceleratorForDisplay: require('../src/modules/hotkeyModel').formatAcceleratorForDisplay,
+    handleInventoryHotkey() {
+      calls.reads += 1;
+    },
+    showInventoryStatus(kind, values) {
+      calls.statuses.push([kind, values]);
     },
     console: {
       warn(message) {
-        warnings.push(message);
+        calls.warnings.push(message);
       }
     }
   });
+  return { context, calls, handlers };
+}
+
+test('a hotkey another app holds leaves the other one working, and the player is told once', () => {
+  // Exiled Exchange 2 and Awakened PoE Trade ship F9 as /exit and take it the same way, while the game is in front.
+  const { context, calls, handlers } = loadHotkeyGateRegistration({ taken: ['F9'] });
 
   assert.doesNotThrow(() => context.tryRegisterGlobalShortcuts());
-  assert.deepEqual(warnings, ['[Hotkeys] Unable to register global shortcut: F9']);
+  assert.deepEqual(calls.registered, ['F9', 'CommandOrControl+Shift+L']);
+  assert.deepEqual([...handlers.keys()], ['CommandOrControl+Shift+L']);
+  handlers.get('CommandOrControl+Shift+L')();
+  assert.equal(calls.reads, 1);
+  assert.deepEqual(calls.warnings, ['[Hotkeys] Unable to register global shortcut: F9']);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.statuses)), [['hotkeyTaken', { key: 'F9' }]]);
+
+  // Every return to the game takes the keys again; the card does not come back each time.
+  context.tryRegisterGlobalShortcuts();
+  assert.equal(calls.statuses.length, 1);
+
+  // The other key is reported by the name the Settings page shows.
+  context.taken = ['F9', 'CommandOrControl+Shift+L'];
+  context.tryRegisterGlobalShortcuts();
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.statuses[1])), ['hotkeyTaken', { key: 'Ctrl+Shift+L' }]);
+  assert.equal(handlers.size, 0);
+});
+
+test('free hotkeys are both taken and nothing is reported', () => {
+  const { context, calls, handlers } = loadHotkeyGateRegistration();
+
+  context.tryRegisterGlobalShortcuts();
+  assert.deepEqual([...handlers.keys()], ['F9', 'CommandOrControl+Shift+L']);
+  assert.deepEqual(calls.warnings, []);
+  assert.deepEqual(calls.statuses, []);
+});
+
+test('the status card for a taken hotkey names the key in every language and stays as long as the first-read hint', () => {
+  const mainJs = fs.readFileSync(mainJsPath, 'utf8');
+  assert.equal((mainJs.match(/inventoryStatus_hotkeyTaken: '[^\n]*\{key\}/g) || []).length, 2);
+  assert.match(mainJs, /kind === 'firstRead' \|\| kind === 'hotkeyTaken' \? INVENTORY_FIRST_READ_CARD_MS/);
 });
 
 function loadScanHotkeyGate(overrides = {}) {

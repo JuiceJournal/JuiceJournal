@@ -888,6 +888,7 @@
       inventoryStatus_unsupported: '이 게임에서는 사용할 수 없습니다. 소지품 읽기는 현재 PoE 2 전용입니다.',
       inventoryStatus_notReady: '가격을 불러오는 중입니다. 잠시 후 다시 시도하세요.',
       inventoryStatus_failed: '소지품을 읽을 수 없습니다. 다시 시도하세요.',
+      inventoryStatus_hotkeyTaken: '{key}: 사용 중. 다른 앱이 쓰고 있습니다. 설정의 단축키 항목에서 다른 키를 고르세요.',
       inventoryStatus_resolution: '이 해상도에서는 사용할 수 없습니다. 소지품 읽기에는 현재 높이 1080~1440픽셀 창이 필요합니다.',
       inventoryStatus_saveFailed: '이 지도의 전리품을 저장할 수 없습니다.',
       mapDuration: '{minutes}분 {seconds}초',

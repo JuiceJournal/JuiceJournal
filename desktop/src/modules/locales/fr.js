@@ -888,6 +888,7 @@
       inventoryStatus_unsupported: "Pas disponible dans ce jeu. La lecture de l'inventaire est réservée à PoE 2 pour l'instant.",
       inventoryStatus_notReady: 'Les prix se chargent. Réessaie dans un instant.',
       inventoryStatus_failed: 'Impossible de lire ton inventaire. Réessaie.',
+      inventoryStatus_hotkeyTaken: "{key} est prise. Une autre appli l'utilise ; choisis une autre touche dans Paramètres, section Raccourcis.",
       inventoryStatus_resolution: "Pas disponible à cette résolution. La lecture de l'inventaire demande une fenêtre de 1080 à 1440 px de haut pour l'instant.",
       inventoryStatus_saveFailed: "Impossible d'enregistrer le butin de cette carte.",
       mapDuration: '{minutes} min {seconds} s',

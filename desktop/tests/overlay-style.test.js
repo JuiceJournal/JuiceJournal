@@ -106,7 +106,7 @@ test('the active map line wraps to two lines and the time beside it stays whole'
   // A grid row is never narrower than its content unless it says so, and the time must not leave the card.
   assert.match(rule('\\.jj-secondary-row'), /min-width:\s*0;/);
   assert.match(rule('\\.jj-meta'), /flex-shrink:\s*0;/);
-  const wrapped = rule('\\[data-overlay-mode="runtime"\\] \\.jj-secondary');
+  const wrapped = rule('\\[data-overlay-mode="runtime"\\] \\.jj-secondary,\\s*\\[data-overlay-mode="inventory-status"\\] \\.jj-secondary');
   assert.match(wrapped, /-webkit-line-clamp:\s*2;/);
   assert.match(wrapped, /white-space:\s*normal;/);
   assert.match(wrapped, /overflow-wrap:\s*anywhere;/);

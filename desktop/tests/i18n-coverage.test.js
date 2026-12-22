@@ -593,7 +593,7 @@ test('main process dialogs use keys that exist in en and tr', () => {
     [...mainSource.matchAll(/[^\w.]t\(\s*[^'\s]/g)].map((match) => mainSource.slice(match.index + 1, match.index + 19)),
     ['t(key, values = {}', 't(`inventoryStatus']
   );
-  assert.match(mainSource, /t\(`inventoryStatus_\$\{kind\}`\)/);
+  assert.match(mainSource, /t\(`inventoryStatus_\$\{kind\}`, values\)/);
   const watcherSource = read(path.join(desktopDir, 'src', 'modules', 'inventoryWatcher.js'));
   const reportedKinds = [...new Set([...watcherSource.matchAll(/onStatus\('([A-Za-z]+)'\)/g)].map((match) => match[1]))].sort();
   assert.deepEqual(reportedKinds, ['covered', 'failed', 'inMap', 'noBaseline', 'noGain', 'notOpen', 'notReady', 'reading', 'resolution', 'saved', 'unsupported']);
@@ -604,10 +604,12 @@ test('main process dialogs use keys that exist in en and tr', () => {
   }
   assert.deepEqual(
     enKeys.filter((name) => name.startsWith('inventoryStatus_')).sort(),
-    [...reportedKinds, 'firstRead', 'saveFailed', 'savedApi', 'apiFailed', 'apiNotLinked'].map((kind) => `inventoryStatus_${kind}`).sort()
+    [...reportedKinds, 'firstRead', 'hotkeyTaken', 'saveFailed', 'savedApi', 'apiFailed', 'apiNotLinked'].map((kind) => `inventoryStatus_${kind}`).sort()
   );
   // The first-read hint comes from the main process, not from a watcher status.
   assert.notEqual(translations.tr.inventoryStatus_firstRead, translations.en.inventoryStatus_firstRead);
+  // Neither does the note that another app holds a read hotkey.
+  assert.notEqual(translations.tr.inventoryStatus_hotkeyTaken, translations.en.inventoryStatus_hotkeyTaken);
   assert.ok(translations.en.inventoryStatusTitle);
   assert.notEqual(translations.tr.inventoryStatusTitle, translations.en.inventoryStatusTitle);
   for (const key of enKeys.filter((name) => name.startsWith('data'))) {

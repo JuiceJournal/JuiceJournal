@@ -68,6 +68,7 @@ const {
 const {
   DEFAULT_SCAN_HOTKEY,
   DEFAULT_STASH_SCAN_HOTKEY,
+  formatAcceleratorForDisplay,
   shouldEnableScanHotkeys,
   validateHotkeys
 } = require('./src/modules/hotkeyModel');
@@ -211,6 +212,7 @@ const MAIN_PROCESS_TRANSLATIONS = {
     inventoryStatus_unsupported: 'Bu oyunda henüz yok. Envanter okuma şimdilik PoE 2 için.',
     inventoryStatus_notReady: 'Fiyatlar yükleniyor. Birazdan tekrar dene.',
     inventoryStatus_failed: 'Envanter okunamadı. Tekrar dene.',
+    inventoryStatus_hotkeyTaken: '{key} alınamadı. Başka bir uygulama tutuyor; Ayarlar\'da "Kısayollar" altından başka bir tuş seç.',
     inventoryStatus_resolution: 'Bu çözünürlükte çalışmıyor. Envanter okuma şimdilik 1080-1440 piksel yüksekliğinde pencere ister.',
     inventoryStatus_saveFailed: 'Bu mapin lootu kaydedilemedi.',
     mapDuration: '{minutes}dk {seconds}sn',
@@ -291,6 +293,7 @@ const MAIN_PROCESS_TRANSLATIONS = {
     inventoryStatus_unsupported: 'Not available in this game. Inventory reading is PoE 2 only for now.',
     inventoryStatus_notReady: 'Prices are loading. Try again shortly.',
     inventoryStatus_failed: 'Could not read your inventory. Try again.',
+    inventoryStatus_hotkeyTaken: '{key} is taken. Another app holds it; pick another key in Settings, under Hotkeys.',
     inventoryStatus_resolution: 'Not available at this resolution. Inventory reading needs a game window 1080 to 1440 pixels tall for now.',
     inventoryStatus_saveFailed: 'Could not save the loot of this map.',
     mapDuration: '{minutes}m {seconds}s',
@@ -581,6 +584,7 @@ let trayHintShown = false;
 const SCAN_HOTKEY_GATE_INTERVAL_MS = 500;
 let scanHotkeyGateInterval = null;
 let scanHotkeysActive = false;
+const reportedTakenHotkeys = new Set();
 let appUpdateState = null;
 let appUpdateInitialized = false;
 let appUpdateFlow = null;
@@ -3888,7 +3892,8 @@ function getOverlayWindowBounds(overlayState = {}) {
           ? 150
           // The active map's line of farm types, game and league may wrap onto a second 17px line. The card takes no
           // clicks here, so the spare strip under a one-line card costs nothing.
-          : (overlayState.mode || 'runtime') === 'runtime' ? 130 : 112;
+          // A status line, such as the one for a hotkey another app holds, may wrap the same way.
+          : ['runtime', 'inventory-status'].includes(overlayState.mode || 'runtime') ? 130 : 112;
 
   return {
     width,
@@ -4731,9 +4736,31 @@ function registerGlobalShortcuts(overrides = {}) {
   }
 }
 
+// The game came to the front: each read hotkey is taken on its own, so a key another tool holds (Exiled Exchange 2 and
+// Awakened PoE Trade ship F9 as /exit) does not cost the player the other one. Returns the keys that were not free.
+function registerAvailableHotkeys({ scanHotkey, stashScanHotkey }) {
+  globalShortcut.unregisterAll();
+  return [scanHotkey, stashScanHotkey].filter((hotkey) => !globalShortcut.register(hotkey, () => {
+    handleInventoryHotkey();
+  }));
+}
+
+// A key another app holds does nothing here when pressed, or does that app's thing, so the player is told: once for
+// each key in a run of the app, since the gate takes the keys again on every return to the game.
+function reportTakenHotkeys(takenHotkeys) {
+  for (const hotkey of takenHotkeys) {
+    if (reportedTakenHotkeys.has(hotkey)) {
+      continue;
+    }
+    reportedTakenHotkeys.add(hotkey);
+    console.warn(`[Hotkeys] Unable to register global shortcut: ${hotkey}`);
+    showInventoryStatus('hotkeyTaken', { key: formatAcceleratorForDisplay(hotkey) });
+  }
+}
+
 function tryRegisterGlobalShortcuts() {
   try {
-    registerGlobalShortcuts();
+    reportTakenHotkeys(registerAvailableHotkeys(getValidatedHotkeySettings()));
   } catch (error) {
     console.warn(`[Hotkeys] ${error.message}`);
   }
@@ -4907,8 +4934,8 @@ function handleInventoryHotkey() {
 
 // Told on the overlay when it is on. Otherwise the game is in front and an OS notification is the only way to reach
 // the player; the note that a read is under way is not worth one, since its result follows.
-function showInventoryStatus(kind) {
-  const text = t(`inventoryStatus_${kind}`);
+function showInventoryStatus(kind, values = {}) {
+  const text = t(`inventoryStatus_${kind}`, values);
   if (!isOverlayEnabled()) {
     if (kind !== 'reading' && kind !== 'firstRead') {
       showNotification(t('inventoryStatusTitle'), text);
@@ -4924,7 +4951,10 @@ function showInventoryStatus(kind) {
     overlayInventoryStatusTimer = null;
     overlayInventoryStatus = null;
     updateOverlayWindow();
-  }, kind === 'reading' ? INVENTORY_READING_CARD_MS : (kind === 'firstRead' ? INVENTORY_FIRST_READ_CARD_MS : INVENTORY_STATUS_CARD_MS));
+  }, kind === 'reading'
+    ? INVENTORY_READING_CARD_MS
+    // Shown once and asks for a trip to Settings, so it stays as long as the first-read hint.
+    : (kind === 'firstRead' || kind === 'hotkeyTaken' ? INVENTORY_FIRST_READ_CARD_MS : INVENTORY_STATUS_CARD_MS));
   updateOverlayWindow();
 }
 

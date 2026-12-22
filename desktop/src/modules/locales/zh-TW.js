@@ -888,6 +888,7 @@
       inventoryStatus_unsupported: '這個遊戲無法使用。背包讀取目前僅支援 PoE 2。',
       inventoryStatus_notReady: '價格載入中。請稍後再試。',
       inventoryStatus_failed: '無法讀取你的背包。請再試一次。',
+      inventoryStatus_hotkeyTaken: '{key} 已被佔用。其他應用程式正在使用它，請在設定的「快捷鍵」中換一個按鍵。',
       inventoryStatus_resolution: '這個解析度無法使用。背包讀取目前需要高度為 1080 到 1440 像素的視窗。',
       inventoryStatus_saveFailed: '無法儲存這張地圖的戰利品。',
       mapDuration: '{minutes} 分 {seconds} 秒',
